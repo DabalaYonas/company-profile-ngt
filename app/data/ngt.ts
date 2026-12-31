@@ -286,7 +286,7 @@ export const team = {
       name: "Elias Alemu",
       role: "Senior Engineer",
       bio: "A senior engineering professional with experience in enterprise IT systems, network infrastructure, and technical project implementation. Contributes to technical planning and solution design.",
-      photo: "/team/male-placeholder-image.jpeg",
+      photo: "/team/elias.jpeg",
     },
     {
       name: "Robera Yonas",

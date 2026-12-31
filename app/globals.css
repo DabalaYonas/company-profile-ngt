@@ -3,8 +3,8 @@
 :root {
   --ngt-green:   #a2ce39;
   --ngt-green-d: #7aaa1e;
-  --ngt-page:    #eef1f7;
-  --ngt-surface: #ffffff;
+  --ngt-dark:    #0d1821;
+  --ngt-dark2:   #131f2b;
   --ngt-blue:    #5971c8;
   --font-body:   var(--font-inter), system-ui, Arial, sans-serif;
   --font-display:var(--font-montserrat), Arial, sans-serif;
@@ -21,7 +21,7 @@ html, body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #eef1f7;
+  background: #080c14;
   margin: 0;
   padding: 0;
   font-family: var(--font-body);
@@ -92,3 +92,54 @@ html, body {
 }
 
 .print-slides { display: none; }
+
+/* ── Player chrome theme tokens (slides are unaffected) ─────────── */
+.deck-shell {
+  --shell-bg:          #080c14;
+  --chrome-bg:          #0b0f1a;
+  --chrome-border:      #1a2340;
+  --chrome-caption:     rgba(255,255,255,0.2);
+  --chrome-label:       rgba(255,255,255,0.25);
+  --chrome-btn:         rgba(255,255,255,0.4);
+  --chrome-btn-dim:     rgba(255,255,255,0.3);
+  --chrome-active:      #a2ce39;
+  --chrome-logo-n:      #5971c8;
+  --chrome-logo-g:      #a2ce39;
+  --chrome-cta-bg:      #a2ce39;
+  --chrome-cta-ink:     #0b0f1a;
+  --chrome-thumb-border: rgba(255,255,255,0.08);
+  --chrome-thumb-label: rgba(255,255,255,0.2);
+  --chrome-dot:         rgba(255,255,255,0.12);
+  --chrome-dot-hud:     rgba(255,255,255,0.2);
+  --hud-bg:             rgba(0,0,0,0.5);
+  --hud-ink:            #ffffff;
+  --hud-border:         rgba(255,255,255,0.15);
+  --hud-exit-ink:       rgba(255,255,255,0.6);
+  --hud-counter:        rgba(255,255,255,0.4);
+  --slide-shadow:       0 6px 32px rgba(0,0,0,0.15);
+}
+
+.deck-shell.chrome-light {
+  --shell-bg:          #eef1f7;
+  --chrome-bg:          #ffffff;
+  --chrome-border:      #e3e8f0;
+  --chrome-caption:     rgba(16,24,40,0.45);
+  --chrome-label:       rgba(16,24,40,0.5);
+  --chrome-btn:         rgba(16,24,40,0.55);
+  --chrome-btn-dim:     rgba(16,24,40,0.45);
+  --chrome-active:      #7aaa1e;
+  --chrome-logo-n:      #3d55b0;
+  --chrome-logo-g:      #7aaa1e;
+  --chrome-cta-bg:      #7aaa1e;
+  --chrome-cta-ink:     #ffffff;
+  --chrome-thumb-border: #e3e8f0;
+  --chrome-thumb-label: rgba(16,24,40,0.4);
+  --chrome-dot:         #d5dce8;
+  --chrome-dot-hud:     #c9d3e2;
+  --hud-bg:             rgba(255,255,255,0.85);
+  --hud-ink:            #101828;
+  --hud-border:         #e3e8f0;
+  --hud-exit-ink:       #1f2937;
+  --hud-counter:        rgba(16,24,40,0.5);
+  --slide-shadow:       0 6px 32px rgba(16,24,40,0.10);
+}

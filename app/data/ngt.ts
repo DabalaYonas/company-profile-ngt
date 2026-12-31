@@ -51,13 +51,13 @@ export const capabilities = {
       number: "01",
       title: "Information & Communication Technology",
       text: "Enterprise networking, data centers, software development, smart systems, security, broadcasting, and technology consulting.",
-      image: "/projects/networking.jpg",
+      image: "/data-center-image.jpg",
     },
     {
       number: "02",
       title: "Engineering & Construction",
       text: "Civil construction, building development, electrical installations, infrastructure development, interior finishing, and project management.",
-      image: "/projects/construction-office.jpg",
+      image: "/yabelo-contractuction-site.jpg",
     },
     {
       number: "03",
@@ -268,7 +268,7 @@ export const team = {
       name: "Sisay Tolera",
       role: "Chief Finance Officer (CFO)",
       bio: "A finance professional responsible for overseeing the company's financial operations, budgeting, and financial planning. Supports sound financial management and long-term sustainability.",
-      photo: "/team/male-placeholder-image.jpeg",
+      photo: "/team/sisay.jpg",
     },
     {
       name: "Naol Gizaw",

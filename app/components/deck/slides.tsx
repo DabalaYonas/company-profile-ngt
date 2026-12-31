@@ -1,15 +1,19 @@
-// ─── Slide deck — Ink & Light Edition ────────────────────────────────────────
-// Design language: a deep green-ink side panel carrying brand lockup, eyebrow,
-// oversized uppercase display headline with a green accent word, and a stat row;
-// paired with a clean white content side built from soft cards with thin top
-// accent rules, icon chips, and a dark closing strip (contact-slide pattern).
+// ─── Slide deck — Bold Dark Edition ─────────────────────────────────────────
+// Design language: deep navy canvas, geometric diagonal cuts, luminous green +
+// blue accents, editorial typography, full-bleed photography with heavy overlays.
 //
 // Font conventions:
 //   font-display (Montserrat) → section headlines, big numbers
 //   font-body    (Inter)      → body copy, labels, captions
 // Each component fills its parent 1280×720px canvas exactly.
 
-import Image from "next/image";
+import NextImage, { type ImageProps } from "next/image";
+
+// Every image in the deck must be fetched eagerly so they are all present
+// when window.print() fires for the hidden .print-slides section.
+function Image(props: ImageProps) {
+  return <NextImage {...props} priority loading="eager" />;
+}
 import {
   Link2, Users, BadgeCheck, MapPin,
   Phone, Globe, Mail, Building2,
@@ -23,44 +27,47 @@ import {
 } from "../../data/ngt";
 
 // ─── Design tokens ───────────────────────────────────────────────────────────
-const G   = "#a2ce39";   // NGT green (bright — fills, rules, ink-panel accents)
-const GD  = "#7aaa1e";   // green dark (text-safe on light surfaces)
-const BL  = "#5971c8";   // NGT blue (fills, rules)
-const BLD = "#3d55b0";   // blue dark (text-safe on light surfaces)
+const G   = "#a2ce39";   // NGT green
+const GD  = "#7aaa1e";   // green dark
+const BL  = "#5971c8";   // NGT blue
+const BLD = "#3d55b0";   // blue dark
 
-// Ink panel palette
-const INK  = "#14240c";  // deep green-ink panel
-const IW   = "#f0f4e8";  // ink panel headline / strong text
-const IS   = "#c4d4a8";  // ink panel body text
-const IM   = "#9fb878";  // ink panel muted text
+// ── Dark palette (editorial slides 01–10, 24–25, 27–28) ──────────
+const D0  = "#0b0f1a";   // deepest navy
+const D1  = "#0f1526";   // deep navy
+const D2  = "#141c32";   // navy surface
+const D3  = "#1a2340";   // mid navy
+const D4  = "#212d50";   // lifted navy
+const D5  = "#2a3a62";   // accent navy
 
-// Light palette
-const L0   = "#ffffff";  // slide canvas
-const SF   = "#f6f8fb";  // card surface
-const BR   = "#e3e8f0";  // hairline border
-const BR2  = "#c9d3e2";  // lifted border
+// Text on dark
+const TW  = "#ffffff";
+const T1  = "#e8ecf4";
+const T2  = "#8d9ab8";
+const T3  = "#4d5f85";
 
-// Light-side text
-const TW   = "#101828";  // headline ink
-const T1   = "#1f2937";  // near-black body
-const T2   = "#51607a";  // secondary text
-const T3   = "#8494ad";  // muted text
+// ── Light palette (project slides 11–23, clients 26) ─────────────
+const LW   = "#ffffff";
+const LF0  = "#f8f9fa";
+const LBD  = "#1a2340";
+const LBD2 = "#4a5568";
+const LBD3 = "#94a3b8";
+const LD   = "#e2e8f0";
 
-// Text-safe accent: brand green/blue are tuned for fills; use darker variants
-// whenever the color is applied to text or icons on light surfaces.
+// tx() — darken accent when used as text/icon on a light surface
 const tx = (c: string) => (c === G ? GD : c === BL ? BLD : c);
 
 // ─── Shared primitives ───────────────────────────────────────────────────────
 const SLIDE: React.CSSProperties = {
   position: "relative", width: 1280, height: 720,
   overflow: "hidden", flexShrink: 0,
-  background: L0,
+  background: D1,
   fontFamily: "var(--font-body)",
 };
 
-function SlideNum({ n, light = false }: { n: number; light?: boolean }) {
-  const c  = light ? "rgba(255,255,255,0.4)"  : "rgba(16,24,40,0.35)";
-  const c2 = light ? "rgba(255,255,255,0.25)" : "rgba(16,24,40,0.22)";
+function SlideNum({ n }: { n: number }) {
+  const c  = "rgba(255,255,255,0.18)";
+  const c2 = "rgba(255,255,255,0.10)";
   return (
     <div className="absolute bottom-5 right-7 flex items-baseline gap-[3px] pointer-events-none select-none">
       <span className="font-body font-bold text-[11px]" style={{ color: c }}>
@@ -73,97 +80,27 @@ function SlideNum({ n, light = false }: { n: number; light?: boolean }) {
   );
 }
 
-// Eyebrow used on ink panels — bright brand green reads well on the dark ink.
-function Eyebrow({ text, color = G, onInk = true }: { text: string; color?: string; onInk?: boolean }) {
-  const c = onInk ? color : tx(color);
+function Eyebrow({ text, color = G }: { text: string; color?: string }) {
   return (
     <div className="flex items-center gap-2 mb-4">
-      <div style={{ width: 18, height: 2, background: c, borderRadius: 1, flexShrink: 0 }} />
-      <p className="font-body text-[9px] font-bold tracking-[0.3em] uppercase" style={{ color: c }}>
+      <div style={{ width: 18, height: 2, background: color, borderRadius: 1, flexShrink: 0 }} />
+      <p className="font-body text-[9px] font-bold tracking-[0.3em] uppercase" style={{ color }}>
         {text}
       </p>
     </div>
   );
 }
 
-// Kicker used on the light content side — dark green, tracked uppercase.
-function Kicker({ text, color = GD }: { text: string; color?: string }) {
+function DiagBg({ color = G, opacity = 0.06 }: { color?: string; opacity?: number }) {
   return (
-    <p className="font-body text-[9px] font-bold tracking-[0.3em] uppercase mb-2" style={{ color }}>
-      {text}
-    </p>
-  );
-}
-
-// Accent dash row under headlines.
-function DashRow({ a = G, b = BL, mt = 0, mb = 0 }: { a?: string; b?: string; mt?: number; mb?: number }) {
-  return (
-    <div className="flex items-center gap-2" style={{ marginTop: mt, marginBottom: mb }}>
-      <div style={{ width: 36, height: 3, background: a, borderRadius: 2 }} />
-      <div style={{ width: 20, height: 3, background: b, borderRadius: 2 }} />
-    </div>
-  );
-}
-
-// Thin gradient rule across the top of the light side.
-function TopRule({ light = false }: { light?: boolean }) {
-  return (
-    <div className="absolute top-0 left-0 right-0 h-[3px] pointer-events-none"
-      style={{ background: `linear-gradient(to right, ${G}, ${BL}, transparent 85%)`, opacity: light ? 0.9 : 1 }} />
-  );
-}
-
-// Ghost radial glow used inside ink panels.
-function InkGlow({ color = G }: { color?: string }) {
-  return (
-    <div className="absolute pointer-events-none select-none"
+    <div
+      className="absolute pointer-events-none"
       style={{
-        right: -80, bottom: -60, width: 420, height: 420,
-        background: `radial-gradient(circle, ${color}16 0%, transparent 65%)`,
-      }} />
-  );
-}
-
-// Brand lockup — logo + name/tagline, colored for ink or light surfaces.
-function BrandLockup({ onInk = true, size = 40 }: { onInk?: boolean; size?: number }) {
-  return (
-    <div className="flex items-center gap-3">
-      <div className="relative flex-shrink-0" style={{ width: size, height: size }}>
-        <Image src={company.logo} alt="NGT" fill loading="eager" className="object-contain" />
-      </div>
-      <div style={{
-        borderLeft: `1px solid ${onInk ? "rgba(255,255,255,0.14)" : BR2}`,
-        paddingLeft: 12,
-      }}>
-        <p className="font-body font-semibold text-[12px] leading-tight"
-          style={{ color: onInk ? IW : TW }}>
-          {company.name}
-        </p>
-        <p className="font-body text-[9px] tracking-[0.2em] mt-0.5 uppercase"
-          style={{ color: onInk ? IM : T2 }}>
-          {company.tagline}
-        </p>
-      </div>
-    </div>
-  );
-}
-
-// Stat figures row for ink panels.
-function InkStats({ items, accents }: { items: { value: string; label: string }[]; accents?: string[] }) {
-  return (
-    <div className="flex gap-8">
-      {items.map((s, i) => (
-        <div key={s.label}>
-          <p className="font-display font-black leading-none"
-            style={{ fontSize: "1.6rem", color: accents?.[i] ?? (i % 2 === 0 ? G : "#ffffff") }}>
-            {s.value}
-          </p>
-          <p className="font-body text-[8px] tracking-[0.14em] uppercase mt-1.5" style={{ color: IM }}>
-            {s.label}
-          </p>
-        </div>
-      ))}
-    </div>
+        right: -120, bottom: -80, width: 520, height: 520,
+        background: `radial-gradient(ellipse at center, ${color} 0%, transparent 70%)`,
+        opacity,
+      }}
+    />
   );
 }
 
@@ -171,53 +108,89 @@ function InkStats({ items, accents }: { items: { value: string; label: string }[
 
 export function Slide01Cover() {
   return (
-    <div style={{ ...SLIDE, background: INK, display: "flex" }}>
+    <div style={{ ...SLIDE, background: D0, display: "flex" }}>
 
-      {/* Full-bleed photo right half behind ink washes */}
+      {/* Full-bleed photo right half */}
       <div className="absolute right-0 top-0 bottom-0" style={{ width: "52%" }}>
-        <Image src="/projects/networking.jpg" alt="" fill loading="eager"
-          className="object-cover" sizes="52vw" style={{ opacity: 0.38 }} />
+        <Image src="/data-center-image.jpg" alt="" fill className="object-cover" sizes="52vw" style={{ opacity: 0.55 }} />
+        {/* Diagonal mask — left edge */}
         <div className="absolute inset-0" style={{
-          background: `linear-gradient(105deg, ${INK} 0%, ${INK}e6 30%, ${INK}55 65%, ${INK}22 100%)`,
+          background: `linear-gradient(105deg, ${D0} 0%, ${D0} 28%, transparent 55%)`,
         }} />
+        {/* Dark vignette right */}
         <div className="absolute inset-0" style={{
-          background: `linear-gradient(to top, ${INK}f0 0%, transparent 45%)`,
+          background: `linear-gradient(to left, ${D0}cc 0%, transparent 60%)`,
         }} />
       </div>
 
-      {/* Green vertical stripe at the split */}
+      {/* Green diagonal stripe */}
       <div className="absolute pointer-events-none" style={{
-        left: "47%", top: 0, bottom: 0, width: 4,
+        left: "42%", top: 0, bottom: 0, width: 4,
         background: `linear-gradient(to bottom, transparent, ${G}, transparent)`,
-        opacity: 0.7,
+        transform: "skewX(-8deg)",
+        opacity: 0.6,
       }} />
 
-      <InkGlow />
+      {/* Blue accent glow */}
+      <div className="absolute pointer-events-none" style={{
+        left: "35%", top: "-30%", width: 300, height: 500,
+        background: `radial-gradient(ellipse, ${BL}22 0%, transparent 65%)`,
+      }} />
 
       {/* Left content */}
-      <div className="relative z-10 flex flex-col justify-between pl-16 pr-10 py-12" style={{ width: "56%" }}>
+      <div className="relative z-10 flex flex-col justify-between pl-16 pr-10 py-12" style={{ width: "54%" }}>
 
-        <BrandLockup onInk />
-
-        <div>
-          <Eyebrow text="Company Profile" />
-          <h1 className="font-display font-black uppercase leading-[0.85] tracking-[-0.03em]"
-            style={{ fontSize: "6rem", color: "#ffffff" }}>
-            NEXT<br />
-            <span style={{ color: G }}>GENERAL</span><br />
-            TRADING
-          </h1>
-          <DashRow mt={22} />
+        {/* Logo */}
+        <div className="flex items-center gap-3">
+          <div className="relative w-9 h-9 flex-shrink-0">
+            <Image src={company.logo} alt="NGT" fill className="object-contain" />
+          </div>
+          <div style={{ borderLeft: `1px solid ${D4}`, paddingLeft: 12 }}>
+            <p className="font-body font-semibold text-[12px] leading-tight" style={{ color: TW }}>
+              {company.name}
+            </p>
+            <p className="font-body text-[9px] tracking-[0.2em] mt-0.5" style={{ color: T2 }}>
+              {company.tagline}
+            </p>
+          </div>
         </div>
 
-        <InkStats items={stats} />
+        {/* Hero type */}
+        <div>
+          <Eyebrow text="Company Profile" color={G} />
+          <h1
+            className="font-display font-black uppercase leading-[0.85] tracking-[-0.03em]"
+            style={{ fontSize: "6.5rem", color: TW }}>
+            NEXT<br />
+            <span style={{ color: G, WebkitTextStroke: "0px" }}>GENERAL</span><br />
+            TRADING
+          </h1>
+          <div className="flex items-center gap-3 mt-6">
+            <div style={{ width: 36, height: 3, background: G, borderRadius: 2 }} />
+            <div style={{ width: 20, height: 3, background: BL, borderRadius: 2 }} />
+          </div>
+        </div>
+
+        {/* Stats strip */}
+        <div className="flex gap-8">
+          {stats.map((s, i) => (
+            <div key={s.label}>
+              <p className="font-display font-black leading-none" style={{ fontSize: "1.75rem", color: i % 2 === 0 ? G : BL }}>
+                {s.value}
+              </p>
+              <p className="font-body text-[8px] tracking-[0.15em] uppercase mt-1.5" style={{ color: T2 }}>
+                {s.label}
+              </p>
+            </div>
+          ))}
+        </div>
       </div>
 
       {/* Bottom edge line */}
-      <div className="absolute bottom-0 left-0 right-0 h-[3px]"
+      <div className="absolute bottom-0 left-0 right-0 h-[2px]"
         style={{ background: `linear-gradient(to right, ${G}, ${BL}, transparent)` }} />
 
-      <SlideNum n={1} light />
+      <SlideNum n={1} />
     </div>
   );
 }
@@ -226,80 +199,91 @@ export function Slide01Cover() {
 
 export function Slide02About() {
   const pillars = [
-    { label: "Technology",  icon: <Monitor      size={16} strokeWidth={1.8} />, accent: GD },
-    { label: "Engineering", icon: <HardHat      size={16} strokeWidth={1.8} />, accent: BLD },
-    { label: "Procurement", icon: <ShoppingCart size={16} strokeWidth={1.8} />, accent: GD },
+    { label: "Technology",   icon: <Monitor   size={12} strokeWidth={1.8} />, color: G  },
+    { label: "Engineering",  icon: <HardHat   size={12} strokeWidth={1.8} />, color: BL },
+    { label: "Procurement",  icon: <ShoppingCart size={12} strokeWidth={1.8} />, color: G  },
   ];
 
   return (
-    <div style={{ ...SLIDE, background: L0, display: "flex" }}>
+    <div style={{ ...SLIDE, background: D0 }}>
 
-      {/* ── Left: ink panel with office photo wash ── */}
-      <div className="relative flex-shrink-0 flex flex-col justify-between overflow-hidden"
-        style={{ width: "42%", background: INK }}>
-
-        <Image src="/Office.jpg" alt="NGT Office" fill loading="eager"
-          className="object-cover" sizes="540px" quality={90} style={{ opacity: 0.28 }} />
+      {/* ── Full-bleed office photo — left 48% ── */}
+      <div className="absolute left-0 top-0 bottom-0" style={{ width: "48%" }}>
+        <Image
+          src="/Office.jpg"
+          alt="NGT Office"
+          fill
+          className="object-cover"
+          sizes="615px"
+          quality={90}
+        />
+        {/* Diagonal right-edge fade */}
         <div className="absolute inset-0" style={{
-          background: `linear-gradient(to top, ${INK} 0%, ${INK}d9 45%, ${INK}99 100%)`,
+          background: `linear-gradient(100deg, transparent 30%, ${D0} 75%)`,
         }} />
-        <InkGlow />
+        {/* Bottom dark fade */}
+        <div className="absolute inset-0" style={{
+          background: `linear-gradient(to top, ${D0}cc 0%, transparent 40%)`,
+        }} />
+        {/* Green accent bottom bar */}
+        <div className="absolute bottom-0 left-0 right-0 h-[3px]" style={{ background: G }} />
+        {/* Top rule */}
+        <div className="absolute top-0 left-0 right-0 h-[2px]" style={{ background: G }} />
 
-        {/* Top block */}
-        <div className="relative z-10 flex flex-col gap-6 pl-12 pr-10 pt-12">
-          <BrandLockup onInk />
-          <Eyebrow text="Who We Are" />
-          <h2 className="font-display font-black uppercase leading-[0.9] tracking-[-0.02em]"
-            style={{ fontSize: "3.2rem", color: "#ffffff" }}>
-            About<br />Our <span style={{ color: G }}>Company</span>
-          </h2>
-          <DashRow />
+        {/* Years badge — floating on photo */}
+        <div className="absolute bottom-10 left-8 flex flex-col"
+          style={{ borderLeft: `3px solid ${G}`, paddingLeft: 12 }}>
+          <p className="font-display font-black leading-none" style={{ fontSize: "2.8rem", color: TW }}>
+            10<span style={{ color: G }}>+</span>
+          </p>
+          <p className="font-body text-[9px] font-bold tracking-[0.2em] uppercase mt-1" style={{ color: T2 }}>
+            Years of Experience
+          </p>
         </div>
-
-        {/* Bottom stat block */}
-        <div className="relative z-10 flex flex-col gap-6 pl-12 pr-10 pb-12">
-          <div style={{ height: 1, background: "rgba(255,255,255,0.12)" }} />
-          <InkStats items={stats.slice(0, 3)} />
-        </div>
-
-        <div className="absolute top-0 left-0 right-0 h-[3px]" style={{ background: G }} />
       </div>
 
-      {/* ── Right: narrative + pillar cards ── */}
-      <div className="flex-1 flex flex-col justify-center pl-12 pr-12 py-12 gap-8">
+      {/* Left edge */}
+      <div className="absolute left-0 top-0 bottom-0 w-[3px]"
+        style={{ background: `linear-gradient(to bottom, ${G}, ${BL})` }} />
 
-        <div>
-          <Kicker text="Integrated Delivery Model" />
-          <h3 className="font-display font-black leading-none" style={{ fontSize: "1.9rem", color: TW }}>
-            One Partner, Three Disciplines
-          </h3>
+      {/* ── Right content panel ── */}
+      <div className="absolute right-0 top-0 bottom-0 flex flex-col justify-center pl-14 pr-12 py-10"
+        style={{ width: "52%" }}>
+
+        <Eyebrow text="Who We Are" color={G} />
+
+        <h2 className="font-display font-black leading-[0.88] mb-2"
+          style={{ fontSize: "2.8rem", color: TW }}>
+          About Our<br /><span style={{ color: G }}>Company</span>
+        </h2>
+
+        {/* Accent lines */}
+        <div className="flex items-center gap-2 mb-6">
+          <div style={{ width: 32, height: 2, background: G, borderRadius: 1 }} />
+          <div style={{ width: 18, height: 2, background: BL, borderRadius: 1 }} />
         </div>
 
         {/* Body paragraphs */}
-        <div className="flex flex-col gap-4">
+        <div style={{ display: "flex", flexDirection: "column", gap: 11 }}>
           {about.body.map((para, i) => (
-            <div key={i} className="relative p-5 rounded-xl"
-              style={{ background: SF, border: `1px solid ${BR}` }}>
-              <div className="absolute top-0 left-0 right-0 h-[2px]"
-                style={{ background: i % 2 === 0 ? GD : BLD }} />
-              <p className="font-body text-[11px] leading-[1.8]" style={{ color: T2 }}>
-                {para}
-              </p>
-            </div>
+            <p key={i} className="font-body text-[10.5px] leading-[1.85]" style={{ color: T2 }}>
+              {para}
+            </p>
           ))}
         </div>
 
-        {/* Pillar cards */}
-        <div className="grid grid-cols-3 gap-4">
-          {pillars.map(({ label, icon, accent }) => (
-            <div key={label} className="relative flex flex-col items-start gap-3 p-5 rounded-xl overflow-hidden"
-              style={{ background: SF, border: `1px solid ${BR}` }}>
-              <div className="absolute top-0 left-0 right-0 h-[2px]" style={{ background: accent }} />
-              <div className="w-10 h-10 flex items-center justify-center rounded-lg"
-                style={{ background: `${accent}14`, color: accent }}>
-                {icon}
-              </div>
-              <p className="font-body text-[10px] font-bold tracking-[0.18em] uppercase" style={{ color: accent }}>
+        {/* Pillar badges */}
+        <div className="flex gap-3 mt-7">
+          {pillars.map(({ label, icon, color }) => (
+            <div key={label}
+              className="flex items-center gap-2 px-4 py-2 rounded-lg"
+              style={{
+                background: `${color}12`,
+                border: `1px solid ${color}30`,
+              }}>
+              <span style={{ color }}>{icon}</span>
+              <p className="font-body text-[9.5px] font-bold tracking-[0.18em] uppercase"
+                style={{ color }}>
                 {label}
               </p>
             </div>
@@ -320,85 +304,90 @@ export function Slide03Stats() {
     "Huawei Gold Partner for enterprise infrastructure",
     "Active across government, education, aviation & hospitality",
   ];
-  const tiles = [
-    { photo: "/projects/egp-project.jpg",          accent: G },
-    { photo: "/projects/university-network.jpg",    accent: BL },
-    { photo: "/projects/loft-hotel.jpg",            accent: G },
-    { photo: "/projects/yabelo-airport-runway.jpg",  accent: BL },
-  ];
 
   return (
-    <div style={{ ...SLIDE, background: L0, display: "flex" }}>
+    <div style={{ ...SLIDE, background: D0 }}>
+      <DiagBg color={G} opacity={0.08} />
 
-      {/* ── Left: ink panel ── */}
-      <div className="relative flex-shrink-0 flex flex-col justify-between overflow-hidden"
-        style={{ width: "38%", background: INK }}>
-        <InkGlow />
+      {/* Top gradient bar */}
+      <div className="absolute top-0 left-0 right-0 h-[2px]"
+        style={{ background: `linear-gradient(to right, ${G}, ${BL})` }} />
 
-        <div className="relative z-10 flex flex-col gap-6 pl-12 pr-10 pt-12">
-          <BrandLockup onInk />
-          <Eyebrow text="By The Numbers" />
-          <h2 className="font-display font-black uppercase leading-[0.9] tracking-[-0.02em]"
-            style={{ fontSize: "3.2rem", color: "#ffffff" }}>
+      <div className="absolute inset-0 flex items-stretch">
+
+        {/* Left column */}
+        <div className="flex-shrink-0 flex flex-col justify-center pl-16 pr-10" style={{ width: "40%", borderRight: `1px solid ${D3}` }}>
+          <Eyebrow text="By The Numbers" color={G} />
+          <h2 className="font-display font-black leading-[0.88]" style={{ fontSize: "3.2rem", color: TW }}>
             Delivering<br /><span style={{ color: G }}>Results</span>
           </h2>
-          <DashRow />
-        </div>
-
-        <div className="relative z-10 flex flex-col gap-6 pl-12 pr-10 pb-12">
+          <div className="mt-5 mb-6" style={{ width: 32, height: 2, background: D4 }} />
+          <p className="font-body text-[11px] leading-relaxed mb-7" style={{ color: T2 }}>
+            A decade of technical delivery across Ethiopia's most demanding sectors.
+          </p>
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             {highlights.map(h => (
               <div key={h} className="flex items-start gap-3">
-                <ArrowRight size={12} style={{ color: G, flexShrink: 0, marginTop: 3 }} />
-                <p className="font-body text-[10.5px] leading-snug" style={{ color: IS }}>{h}</p>
+                <ArrowRight size={11} style={{ color: G, flexShrink: 0, marginTop: 3 }} />
+                <p className="font-body text-[11px] leading-snug" style={{ color: T2 }}>{h}</p>
               </div>
             ))}
           </div>
-          <div style={{ height: 1, background: "rgba(255,255,255,0.12)" }} />
-          <InkStats items={stats.slice(0, 3)} />
         </div>
 
-        <div className="absolute top-0 left-0 right-0 h-[3px]" style={{ background: G }} />
-      </div>
-
-      {/* ── Right: 2×2 stat tiles ── */}
-      <div className="flex-1 grid grid-cols-2 gap-4 p-10">
-
-        {stats.map((s, i) => {
-          const { photo, accent } = tiles[i];
+        {/* Right — 2×2 stat tiles */}
+        {(() => {
+          const tiles = [
+            { photo: "/projects/egp-project.jpg",        accent: G  },
+            { photo: "/projects/university-network.jpg",  accent: BL },
+            { photo: "/projects/loft-hotel.jpg",          accent: G  },
+            { photo: "/projects/yabelo-airport-runway.jpg", accent: BL },
+          ];
           return (
-            <div key={s.label}
-              className="relative flex flex-col justify-end overflow-hidden rounded-xl"
-              style={{ background: SF, border: `1px solid ${BR}` }}>
+            <div className="flex-1 grid grid-cols-2 gap-4 p-12">
+              {stats.map((s, i) => {
+                const { photo, accent } = tiles[i];
+                return (
+                  <div key={s.label}
+                    className="relative flex flex-col justify-end overflow-hidden rounded-xl"
+                    style={{ border: `1px solid ${accent}30` }}>
 
-              {/* Background photo */}
-              <Image src={photo} alt="" fill loading="eager" className="object-cover"
-                sizes="220px" style={{ opacity: 0.16 }} />
-              <div className="absolute inset-0" style={{
-                background: `linear-gradient(to top, #ffffff 12%, #ffffffcc 55%, #ffffff66 100%)`,
-              }} />
+                    {/* Full-bleed background photo */}
+                    <Image src={photo} alt="" fill className="object-cover"
+                      sizes="200px" style={{ opacity: 0.55 }} />
 
-              {/* Accent top rule */}
-              <div className="absolute top-0 left-0 right-0 h-[3px]" style={{ background: accent }} />
+                    {/* Dark gradient wash */}
+                    <div className="absolute inset-0" style={{
+                      background: `linear-gradient(to top, ${D0}f0 30%, ${D0}99 65%, ${D0}44 100%)`,
+                    }} />
 
-              {/* Ghost value watermark */}
-              <p className="absolute top-2 right-3 font-display font-black select-none leading-none pointer-events-none"
-                style={{ fontSize: 64, color: `${accent}18`, letterSpacing: "-0.05em", lineHeight: 1 }}>
-                {s.value}
-              </p>
+                    {/* Accent glow at bottom */}
+                    <div className="absolute bottom-0 left-0 right-0 h-[3px]"
+                      style={{ background: `linear-gradient(to right, ${accent}, transparent)` }} />
 
-              <div className="relative z-10 p-6">
-                <p className="font-display font-black leading-none mb-2"
-                  style={{ fontSize: "2.6rem", color: tx(accent) }}>
-                  {s.value}
-                </p>
-                <p className="font-body text-[10px] font-semibold tracking-[0.18em] uppercase" style={{ color: T2 }}>
-                  {s.label}
-                </p>
-              </div>
+                    {/* Ghost value watermark */}
+                    <p className="absolute top-2 right-2 font-display font-black select-none leading-none pointer-events-none"
+                      style={{ fontSize: 72, color: `${accent}10`, letterSpacing: "-0.05em", lineHeight: 1 }}>
+                      {s.value}
+                    </p>
+
+                    {/* Content */}
+                    <div className="relative z-10 p-6">
+                      <p className="font-display font-black leading-none mb-2"
+                        style={{ fontSize: "2.8rem", color: accent }}>
+                        {s.value}
+                      </p>
+                      <p className="font-body text-[10px] font-semibold tracking-[0.18em] uppercase"
+                        style={{ color: T2 }}>
+                        {s.label}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           );
-        })}
+        })()}
       </div>
 
       <SlideNum n={3} />
@@ -409,69 +398,55 @@ export function Slide03Stats() {
 // ─── SLIDE 04 · Vision / Mission / Values ────────────────────────────────────
 
 export function Slide04Vision() {
-  const accents = [GD, BLD, GD];
+  const accents = [G, BL, G];
   return (
-    <div style={{ ...SLIDE, background: L0, display: "flex" }}>
+    <div style={{ ...SLIDE, background: D1 }}>
 
-      {/* ── Left: ink panel ── */}
-      <div className="relative flex-shrink-0 flex flex-col justify-between overflow-hidden"
-        style={{ width: "38%", background: INK }}>
-
-        <Image src="/projects/nile-view.jfif" alt="" fill loading="eager"
-          className="object-cover" sizes="490px" style={{ opacity: 0.22 }} />
+      {/* Background photo bleed right */}
+      <div className="absolute right-0 top-0 bottom-0" style={{ width: "38%" }}>
+        <Image src="/addis-ababa-night-city-view.jpg" alt="" fill className="object-cover" sizes="38vw" style={{ opacity: 0.55 }} />
         <div className="absolute inset-0" style={{
-          background: `linear-gradient(to top, ${INK} 0%, ${INK}d9 50%, ${INK}99 100%)`,
+          background: `linear-gradient(to right, ${D1} 0%, ${D1}88 50%, transparent 100%)`,
         }} />
-        <InkGlow />
-
-        <div className="relative z-10 flex flex-col gap-6 pl-12 pr-10 pt-12">
-          <BrandLockup onInk />
-          <Eyebrow text="Strategic Direction" />
-          <h2 className="font-display font-black uppercase leading-[0.9] tracking-[-0.02em]"
-            style={{ fontSize: "3rem", color: "#ffffff" }}>
-            Vision,<br />Mission<br /><span style={{ color: G }}>&amp; Values</span>
-          </h2>
-          <DashRow />
-        </div>
-
-        <div className="relative z-10 flex flex-col gap-6 pl-12 pr-10 pb-12">
-          <p className="font-body text-[11px] leading-relaxed max-w-[92%]" style={{ color: IS }}>
-            The strategic frame behind every project we take on.
-          </p>
-          <div style={{ height: 1, background: "rgba(255,255,255,0.12)" }} />
-          <InkStats items={stats.slice(0, 3)} />
-        </div>
-
-        <div className="absolute top-0 left-0 right-0 h-[3px]" style={{ background: G }} />
       </div>
 
-      {/* ── Right: stacked definition cards ── */}
-      <div className="flex-1 flex flex-col justify-center pl-12 pr-12 py-12 gap-5">
+      {/* Top rule */}
+      <div className="absolute top-0 left-0 right-0 h-[2px]"
+        style={{ background: `linear-gradient(to right, ${G}, transparent 60%)` }} />
 
-        {vision.items.map((item, i) => (
-          <div key={item.number}
-            className="relative flex items-start gap-6 p-6 rounded-xl"
-            style={{ background: SF, border: `1px solid ${BR}` }}>
+      {/* Content */}
+      <div className="absolute inset-0 flex flex-col justify-center pl-16 pr-8" style={{ width: "65%" }}>
+        <Eyebrow text="Strategic Direction" color={G} />
+        <h2 className="font-display font-black leading-[0.88] mb-7"
+          style={{ fontSize: "2.9rem", color: TW }}>
+          Vision, Mission<br /><span style={{ color: G }}>&amp; Values</span>
+        </h2>
 
-            <div className="absolute top-0 left-0 right-0 h-[2px]" style={{ background: accents[i] }} />
-
-            {/* Number tile */}
-            <div className="flex-shrink-0 w-12 h-12 flex items-center justify-center rounded-lg font-display font-black text-[13px]"
-              style={{ background: accents[i], color: "#ffffff" }}>
-              {item.number}
+        <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
+          {vision.items.map((item, i) => (
+            <div key={item.number} className="flex gap-5 items-start">
+              {/* Number tile */}
+              <div className="flex-shrink-0 w-9 h-9 flex items-center justify-center font-display font-black text-[11px] rounded"
+                style={{ background: accents[i], color: "#ffffff" }}>
+                {item.number}
+              </div>
+              <div style={{ borderLeft: `2px solid ${D4}`, paddingLeft: 16 }}>
+                <p className="font-body font-bold text-[10px] tracking-[0.2em] mb-1.5 uppercase"
+                  style={{ color: accents[i] }}>
+                  {item.title}
+                </p>
+                <p className="font-body text-[11px] leading-relaxed" style={{ color: T2 }}>
+                  {item.text}
+                </p>
+              </div>
             </div>
-
-            <div className="flex flex-col gap-2 min-w-0">
-              <p className="font-body font-bold text-[10px] tracking-[0.22em] uppercase" style={{ color: accents[i] }}>
-                {item.title}
-              </p>
-              <p className="font-body text-[11.5px] leading-relaxed" style={{ color: T2 }}>
-                {item.text}
-              </p>
-            </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
+
+      {/* Vertical left line */}
+      <div className="absolute left-0 top-0 bottom-0 w-[3px]"
+        style={{ background: `linear-gradient(to bottom, ${G}, ${BL})` }} />
 
       <SlideNum n={4} />
     </div>
@@ -481,73 +456,70 @@ export function Slide04Vision() {
 // ─── SLIDE 05 · Corporate Capabilities ───────────────────────────────────────
 
 export function Slide05Capabilities() {
-  const accents = [GD, BLD, GD];
-  const icons = [
-    <Monitor      size={22} strokeWidth={1.6} />,
-    <HardHat      size={22} strokeWidth={1.6} />,
-    <ShoppingCart size={22} strokeWidth={1.6} />,
-  ];
-
+  const accents = [G, BL, G];
   return (
-    <div style={{ ...SLIDE, background: L0, display: "flex", flexDirection: "column" }}>
+    <div style={{ ...SLIDE, background: D0, display: "flex", flexDirection: "column" }}>
 
-      {/* ── Header band (ink) ── */}
-      <div className="relative flex-shrink-0 flex items-end justify-between pl-16 pr-14 pb-6 pt-10 overflow-hidden"
-        style={{ background: INK, height: 190 }}>
-        <InkGlow />
-        <div className="relative z-10 flex flex-col gap-4">
-          <BrandLockup onInk />
-          <Eyebrow text="What We Do" />
-          <h2 className="font-display font-black uppercase leading-[0.9] tracking-[-0.02em]"
-            style={{ fontSize: "2.6rem", color: "#ffffff" }}>
+      {/* Header strip */}
+      <div className="flex-shrink-0 flex items-end justify-between pl-16 pr-14 pb-5 pt-9"
+        style={{ borderBottom: `1px solid ${D3}` }}>
+        <div>
+          <Eyebrow text="What We Do" color={G} />
+          <h2 className="font-display font-black leading-none"
+            style={{ fontSize: "2.3rem", color: TW }}>
             Corporate <span style={{ color: G }}>Capabilities</span>
           </h2>
         </div>
-        <p className="relative z-10 font-body text-[10px] pb-2 max-w-xs text-right leading-relaxed" style={{ color: IM }}>
+        <p className="font-body text-[10px] pb-1" style={{ color: T3 }}>
           Three integrated practice areas — one seamless partner.
         </p>
-        <div className="absolute bottom-0 left-0 right-0 h-[3px]" style={{ background: G }} />
       </div>
 
-      {/* ── Three capability cards ── */}
-      <div className="flex-1 flex gap-5 pl-14 pr-14 pt-7 pb-8">
-
+      {/* Three panels */}
+      <div className="flex-1 flex gap-0 overflow-hidden">
         {capabilities.items.map((item, i) => (
-          <div key={item.number}
-            className="relative flex-1 flex flex-col overflow-hidden rounded-xl"
-            style={{ background: SF, border: `1px solid ${BR}` }}>
+          <div key={item.number} className="relative flex-1 flex flex-col overflow-hidden"
+            style={{ borderRight: i < 2 ? `1px solid ${D3}` : "none" }}>
 
-            {/* Photo header zone */}
-            <div className="relative" style={{ height: 148 }}>
-              <Image src={item.image} alt={item.title} fill loading="eager"
-                className="object-cover" sizes="380px" style={{ opacity: 0.55 }} />
+            {/* Full photo */}
+            <div className="absolute inset-0">
+              <Image src={item.image} alt={item.title} fill className="object-cover"
+                sizes="33vw" style={{ opacity: 0.45 }} />
               <div className="absolute inset-0" style={{
-                background: `linear-gradient(to top, ${SF} 6%, ${SF}aa 60%, transparent 100%)`,
+                background: `linear-gradient(to top, ${D0} 35%, transparent 100%)`,
               }} />
-              <div className="absolute top-0 left-0 right-0 h-[3px]" style={{ background: accents[i] }} />
-              {/* Ghost number */}
-              <p className="absolute top-2 right-4 font-display font-black select-none leading-none pointer-events-none"
-                style={{ fontSize: 64, color: `${accents[i]}20`, letterSpacing: "-0.04em", lineHeight: 1 }}>
-                {item.number}
-              </p>
             </div>
 
-            {/* Content */}
-            <div className="relative z-10 flex flex-col gap-3 p-6 pt-2">
-              <div className="w-11 h-11 flex items-center justify-center rounded-lg"
-                style={{ background: `${accents[i]}16`, color: accents[i] }}>
-                {icons[i]}
+            {/* Top accent line */}
+            <div className="absolute top-0 left-0 right-0 h-[3px]" style={{ background: accents[i] }} />
+
+            {/* Number */}
+            <div className="absolute top-5 left-5 font-display font-black"
+              style={{ fontSize: "4rem", color: `${accents[i]}12`, lineHeight: 1, letterSpacing: "-0.04em" }}>
+              {item.number}
+            </div>
+
+            {/* Content anchored to bottom */}
+            <div className="relative z-10 flex flex-col mt-auto p-6">
+              <div className="mb-3 w-8 h-8 flex items-center justify-center rounded-lg"
+                style={{ background: `${accents[i]}20`, color: accents[i] }}>
+                {i === 0 ? <Monitor size={16} strokeWidth={1.6} /> : i === 1 ? <HardHat size={16} strokeWidth={1.6} /> : <ShoppingCart size={16} strokeWidth={1.6} />}
               </div>
-              <p className="font-body font-bold text-[10.5px] tracking-[0.2em] uppercase leading-snug" style={{ color: accents[i] }}>
+              <p className="font-body font-bold text-[10px] tracking-[0.2em] uppercase mb-2"
+                style={{ color: accents[i] }}>
                 {item.title}
               </p>
-              <p className="font-body text-[11px] leading-relaxed" style={{ color: T2 }}>
+              <p className="font-body text-[10.5px] leading-relaxed" style={{ color: T2 }}>
                 {item.text}
               </p>
             </div>
           </div>
         ))}
       </div>
+
+      {/* Bottom rule */}
+      <div className="absolute bottom-0 left-0 right-0 h-[2px]"
+        style={{ background: `linear-gradient(to right, ${G}, ${BL}, ${G})` }} />
 
       <SlideNum n={5} />
     </div>
@@ -556,23 +528,24 @@ export function Slide05Capabilities() {
 
 // ─── SLIDE 06–08 · Services (one slide per category) ────────────────────────
 
+// Shared background photos per service category
 const SVC_CONFIG = {
   "ICT Solutions": {
-    icon:   <Monitor      size={26} strokeWidth={1.4} />,
+    icon:   <Monitor  size={28} strokeWidth={1.4} />,
     photo:  "/projects/networking.jpg",
-    accent: GD,
+    accent: G,
     tag:    "Service Area 01 / 03",
   },
   "Engineering & Construction": {
-    icon:   <HardHat      size={26} strokeWidth={1.4} />,
-    photo:  "/projects/construction-office.jpg",
-    accent: BLD,
+    icon:   <HardHat  size={28} strokeWidth={1.4} />,
+    photo:  "/yabelo-contractuction-site.jpg",
+    accent: BL,
     tag:    "Service Area 02 / 03",
   },
   "Trading & Procurement": {
-    icon:   <ShoppingCart size={26} strokeWidth={1.4} />,
+    icon:   <ShoppingCart size={28} strokeWidth={1.4} />,
     photo:  "/products/server-hardware.jpg",
-    accent: GD,
+    accent: G,
     tag:    "Service Area 03 / 03",
   },
 } as const;
@@ -582,101 +555,103 @@ function ServiceSlide({ svcIndex, n }: { svcIndex: number; n: number }) {
   const cfg    = SVC_CONFIG[svc.category as keyof typeof SVC_CONFIG];
   const accent = cfg.accent;
 
+  // Split list into two columns of 4
   const col1 = svc.list.slice(0, 4);
   const col2 = svc.list.slice(4);
 
   return (
-    <div style={{ ...SLIDE, background: L0, display: "flex" }}>
+    <div style={{ ...SLIDE, background: D0, display: "flex" }}>
 
-      {/* ── Left: ink panel with service photo wash ── */}
-      <div className="relative flex-shrink-0 flex flex-col justify-between overflow-hidden"
-        style={{ width: "40%", background: INK }}>
-
-        <Image src={cfg.photo} alt={svc.category} fill loading="eager"
-          className="object-cover" sizes="512px" style={{ opacity: 0.30 }} />
+      {/* ── Full-bleed right photo panel (45%) ── */}
+      <div className="absolute right-0 top-0 bottom-0" style={{ width: "45%" }}>
+        <Image src={cfg.photo} alt={svc.category} fill className="object-cover"
+          sizes="45vw" style={{ opacity: 0.6 }} />
+        {/* Left diagonal fade */}
         <div className="absolute inset-0" style={{
-          background: `linear-gradient(to top, ${INK} 0%, ${INK}cc 50%, ${INK}88 100%)`,
+          background: `linear-gradient(105deg, ${D0} 0%, ${D0} 20%, transparent 55%)`,
         }} />
-        <InkGlow />
-
-        {/* Ghost category number */}
-        <div className="absolute right-6 top-4 font-display font-black pointer-events-none select-none"
-          style={{ fontSize: "9rem", color: "rgba(255,255,255,0.06)", lineHeight: 1, letterSpacing: "-0.06em" }}>
-          {String(svcIndex + 1).padStart(2, "0")}
-        </div>
-
-        {/* Top block */}
-        <div className="relative z-10 flex flex-col gap-6 pl-12 pr-10 pt-12">
-          <BrandLockup onInk />
-          <Eyebrow text={cfg.tag} />
-          <h2 className="font-display font-black uppercase leading-[0.9] tracking-[-0.02em]"
-            style={{ fontSize: "2.5rem", color: "#ffffff" }}>
-            {svc.category.split(" ").slice(0, -1).join(" ")}<br />
-            <span style={{ color: G }}>{svc.category.split(" ").slice(-1)}</span>
-          </h2>
-          <DashRow a={G} b="#ffffff" />
-        </div>
-
-        {/* Bottom block */}
-        <div className="relative z-10 flex flex-col gap-6 pl-12 pr-10 pb-12">
-          <div className="w-14 h-14 flex items-center justify-center rounded-xl"
-            style={{ background: "rgba(255,255,255,0.08)", color: G, border: "1px solid rgba(255,255,255,0.12)" }}>
-            {cfg.icon}
-          </div>
-          <div style={{ height: 1, background: "rgba(255,255,255,0.12)" }} />
-          <InkStats items={stats.slice(0, 3)} />
-        </div>
-
-        <div className="absolute top-0 left-0 right-0 h-[3px]" style={{ background: G }} />
+        {/* Right vignette */}
+        <div className="absolute inset-0" style={{
+          background: `linear-gradient(to left, ${D0}bb 0%, transparent 55%)`,
+        }} />
+        {/* Accent color tint */}
+        <div className="absolute inset-0" style={{
+          background: `linear-gradient(to top, ${accent}22 0%, transparent 60%)`,
+        }} />
+        {/* Top stripe */}
+        <div className="absolute top-0 left-0 right-0 h-[2px]" style={{ background: accent }} />
       </div>
 
-      {/* ── Right: numbered service list cards ── */}
-      <div className="flex-1 flex flex-col justify-center pl-12 pr-12 py-12 gap-7">
+      {/* ── Large ghost category number ── */}
+      <div className="absolute right-10 bottom-6 font-display font-black pointer-events-none select-none"
+        style={{ fontSize: "14rem", color: `${accent}07`, lineHeight: 1, letterSpacing: "-0.06em" }}>
+        {String(svcIndex + 1).padStart(2, "0")}
+      </div>
 
-        <div>
-          <Kicker text={cfg.tag} color={accent} />
-          <h3 className="font-display font-black leading-none" style={{ fontSize: "1.9rem", color: TW }}>
-            {svc.category}
-          </h3>
+      {/* ── Left content panel ── */}
+      <div className="relative z-10 flex flex-col justify-center pl-16 pr-8 py-12" style={{ width: "58%" }}>
+
+        {/* Eyebrow */}
+        <Eyebrow text={cfg.tag} color={accent} />
+
+        {/* Category heading */}
+        <div className="flex items-start gap-5 mb-8">
+          <div className="flex-shrink-0 w-14 h-14 flex items-center justify-center rounded-xl mt-1"
+            style={{ background: `${accent}18`, color: accent, border: `1px solid ${accent}30` }}>
+            {cfg.icon}
+          </div>
+          <h2 className="font-display font-black leading-[0.88]"
+            style={{ fontSize: "3rem", color: TW }}>
+            {svc.category.includes("&")
+              ? svc.category.split("&").map((part, pi) => (
+                  <span key={pi}>
+                    {pi > 0 && <span style={{ color: accent }}>&amp; </span>}
+                    {pi > 0 ? part.trim() : part}
+                  </span>
+                ))
+              : <><span>{svc.category.split(" ").slice(0, -1).join(" ")} </span>
+                  <span style={{ color: accent }}>{svc.category.split(" ").slice(-1)}</span></>
+            }
+          </h2>
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
+        {/* Divider */}
+        <div className="mb-7 flex items-center gap-3">
+          <div style={{ width: 36, height: 2, background: accent, borderRadius: 1 }} />
+          <div style={{ width: 20, height: 2, background: D4, borderRadius: 1 }} />
+        </div>
+
+        {/* Two-column service list */}
+        <div className="grid grid-cols-2 gap-x-8 gap-y-0">
           {[col1, col2].map((col, ci) => (
-            <div key={ci} className="flex flex-col gap-4">
+            <ul key={ci} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
               {col.map((item, ii) => (
-                <div key={item}
-                  className="relative flex items-center gap-4 p-4 rounded-xl"
-                  style={{ background: SF, border: `1px solid ${BR}` }}>
-                  <div className="absolute top-0 left-0 bottom-0 w-[3px] rounded-l-xl"
-                    style={{ background: accent }} />
-                  <div className="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-lg"
-                    style={{ background: `${accent}14` }}>
-                    <span className="font-display font-black" style={{ fontSize: "10px", color: accent, lineHeight: 1 }}>
+                <li key={item} className="flex items-start gap-3">
+                  {/* Animated-feel numbered bullet */}
+                  <div className="flex-shrink-0 w-5 h-5 flex items-center justify-center rounded"
+                    style={{ background: `${accent}18`, marginTop: 1 }}>
+                    <span className="font-display font-black"
+                      style={{ fontSize: "9px", color: accent, lineHeight: 1 }}>
                       {String(ci * 4 + ii + 1).padStart(2, "0")}
                     </span>
                   </div>
                   <p className="font-body text-[11.5px] leading-snug" style={{ color: T1 }}>
                     {item}
                   </p>
-                </div>
+                </li>
               ))}
-            </div>
+            </ul>
           ))}
         </div>
-
-        {/* Closing strip */}
-        <div className="flex items-center justify-between px-5 py-4 rounded-xl" style={{ background: INK }}>
-          <div className="flex items-center gap-3">
-            <ArrowRight size={15} strokeWidth={2} style={{ color: G }} />
-            <p className="font-body text-[10.5px] font-semibold" style={{ color: IW }}>
-              Eight service lines under one accountable contract.
-            </p>
-          </div>
-          <p className="font-body text-[10px] font-bold tracking-[0.1em]" style={{ color: IM }}>
-            {String(svcIndex + 1).padStart(2, "0")} / 03
-          </p>
-        </div>
       </div>
+
+      {/* Left edge gradient bar */}
+      <div className="absolute left-0 top-0 bottom-0 w-[3px]"
+        style={{ background: `linear-gradient(to bottom, ${accent}, ${accent}44)` }} />
+
+      {/* Bottom rule */}
+      <div className="absolute bottom-0 left-0 right-0 h-[2px]"
+        style={{ background: `linear-gradient(to right, ${accent}, transparent 60%)` }} />
 
       <SlideNum n={n} />
     </div>
@@ -687,54 +662,41 @@ export function Slide06ServicesICT()          { return <ServiceSlide svcIndex={0
 export function Slide07ServicesEngineering()  { return <ServiceSlide svcIndex={1} n={7}  />; }
 export function Slide08ServicesTrading()      { return <ServiceSlide svcIndex={2} n={8}  />; }
 
-// ─── SLIDE 09 · Core Values ─────────────────────────────────────────────────
+// ─── SLIDE 09 · Core Values ───────────────────────────────────────────────────
 
 export function Slide09Values() {
-  const palette = [GD, BLD, GD, BLD, GD, BLD];
+  const palette = [G, BL, G, BL, G, BL];
   return (
-    <div style={{ ...SLIDE, background: L0, display: "flex" }}>
+    <div style={{ ...SLIDE, background: D0, display: "flex" }}>
+      <DiagBg color={BL} opacity={0.07} />
 
-      {/* ── Left: ink panel ── */}
-      <div className="relative flex-shrink-0 flex flex-col justify-between overflow-hidden"
-        style={{ width: "36%", background: INK }}>
-        <InkGlow />
-
-        <div className="relative z-10 flex flex-col gap-6 pl-12 pr-10 pt-12">
-          <BrandLockup onInk />
-          <Eyebrow text="What Drives Us" />
-          <h2 className="font-display font-black uppercase leading-[0.9] tracking-[-0.02em]"
-            style={{ fontSize: "3rem", color: "#ffffff" }}>
-            Our<br />Core<br /><span style={{ color: G }}>Values</span>
-          </h2>
-          <DashRow />
-        </div>
-
-        <div className="relative z-10 flex flex-col gap-6 pl-12 pr-10 pb-12">
-          <p className="font-body text-[11px] leading-relaxed max-w-[92%]" style={{ color: IS }}>
-            Six principles that shape how we work and serve.
-          </p>
-          <div style={{ height: 1, background: "rgba(255,255,255,0.12)" }} />
-          <InkStats items={stats.slice(0, 3)} />
-        </div>
-
-        <div className="absolute top-0 left-0 right-0 h-[3px]" style={{ background: G }} />
+      {/* Left — headline */}
+      <div className="flex-shrink-0 flex flex-col justify-center pl-14 pr-8"
+        style={{ width: "26%", borderRight: `1px solid ${D3}` }}>
+        <Eyebrow text="What Drives Us" color={G} />
+        <h2 className="font-display font-black leading-[0.88] mb-5"
+          style={{ fontSize: "2.6rem", color: TW }}>
+          Our<br />Core<br /><span style={{ color: G }}>Values</span>
+        </h2>
+        <p className="font-body text-[11px] leading-relaxed" style={{ color: T3 }}>
+          Six principles that shape how we work and serve.
+        </p>
       </div>
 
-      {/* ── Right: 3×2 value tiles ── */}
-      <div className="flex-1 grid grid-cols-3 grid-rows-2 gap-4 p-10">
+      {/* 3×2 value tiles */}
+      <div className="flex-1 grid grid-cols-3 grid-rows-2 gap-3 p-6">
         {coreValues.items.map((item, i) => (
-          <div key={item.number}
-            className="relative flex flex-col justify-end p-5 overflow-hidden rounded-xl"
-            style={{ background: SF, border: `1px solid ${BR}` }}>
+          <div key={item.number} className="relative flex flex-col justify-end p-5 overflow-hidden rounded-lg"
+            style={{ background: D2, borderBottom: `2px solid ${palette[i]}` }}>
 
-            <div className="absolute top-0 left-0 right-0 h-[2px]" style={{ background: palette[i] }} />
-            <div className="absolute bottom-0 right-0 w-16 h-16 rounded-tl-full"
-              style={{ background: `${palette[i]}0d` }} />
-
-            <p className="absolute top-2 right-3 font-display font-black select-none leading-none pointer-events-none"
-              style={{ fontSize: 50, color: `${palette[i]}18`, letterSpacing: "-0.05em" }}>
+            {/* Ghost number */}
+            <p className="absolute top-1 right-3 font-display font-black select-none leading-none"
+              style={{ fontSize: 54, color: `${palette[i]}10`, letterSpacing: "-0.05em" }}>
               {item.number}
             </p>
+
+            {/* Top accent line */}
+            <div className="absolute top-0 left-0 right-0 h-[2px]" style={{ background: `${palette[i]}40` }} />
 
             <p className="font-display font-black text-[13px] mb-1.5" style={{ color: TW }}>
               {item.title}
@@ -746,76 +708,66 @@ export function Slide09Values() {
         ))}
       </div>
 
+      {/* Top rule */}
+      <div className="absolute top-0 left-0 right-0 h-[2px]"
+        style={{ background: `linear-gradient(to right, ${G}, ${BL})` }} />
+      <div className="absolute left-0 top-0 bottom-0 w-[3px]"
+        style={{ background: `linear-gradient(to bottom, ${G}, ${BL})` }} />
+
       <SlideNum n={9} />
     </div>
   );
 }
 
-// ─── SLIDE 10 · Why NGT ─────────────────────────────────────────────────────
+// ─── SLIDE 10 · Why NGT ───────────────────────────────────────────────────────
 
 const WHY_ICONS: Record<string, React.ReactNode> = {
-  link:  <Link2      size={20} strokeWidth={1.6} />,
-  users: <Users      size={20} strokeWidth={1.6} />,
-  badge: <BadgeCheck size={20} strokeWidth={1.6} />,
-  map:   <MapPin     size={20} strokeWidth={1.6} />,
+  link:  <Link2      size={20} strokeWidth={1.5} />,
+  users: <Users      size={20} strokeWidth={1.5} />,
+  badge: <BadgeCheck size={20} strokeWidth={1.5} />,
+  map:   <MapPin     size={20} strokeWidth={1.5} />,
 };
 
 export function Slide10WhyNGT() {
-  const accents = [GD, BLD, GD, BLD];
+  const accents = [G, BL, G, BL];
   return (
-    <div style={{ ...SLIDE, background: L0, display: "flex" }}>
+    <div style={{ ...SLIDE, background: D1 }}>
+      <DiagBg color={G} opacity={0.06} />
 
-      {/* ── Left: ink panel ── */}
-      <div className="relative flex-shrink-0 flex flex-col justify-between overflow-hidden"
-        style={{ width: "36%", background: INK }}>
-        <InkGlow />
+      {/* Top bar */}
+      <div className="absolute top-0 left-0 right-0 h-[2px]"
+        style={{ background: `linear-gradient(to right, ${G}, ${BL})` }} />
 
-        <div className="relative z-10 flex flex-col gap-6 pl-12 pr-10 pt-12">
-          <BrandLockup onInk />
-          <Eyebrow text="Why Choose Us" />
-          <h2 className="font-display font-black uppercase leading-[0.9] tracking-[-0.02em]"
-            style={{ fontSize: "3rem", color: "#ffffff" }}>
+      <div className="absolute inset-0 flex pl-14 pr-12 py-10 gap-10">
+
+        {/* Left */}
+        <div className="flex-shrink-0 flex flex-col justify-center" style={{ width: 200, borderRight: `1px solid ${D3}`, paddingRight: 32 }}>
+          <Eyebrow text="Why Choose Us" color={G} />
+          <h2 className="font-display font-black leading-[0.85] mb-5" style={{ fontSize: "3rem", color: TW }}>
             Why<br />Choose<br /><span style={{ color: G }}>NGT?</span>
           </h2>
-          <DashRow />
-        </div>
-
-        <div className="relative z-10 flex flex-col gap-6 pl-12 pr-10 pb-12">
-          <p className="font-body text-[11px] leading-relaxed max-w-[92%]" style={{ color: IS }}>
+          <p className="font-body text-[10px] leading-relaxed" style={{ color: T3 }}>
             One partner. Three capabilities. End-to-end delivery.
           </p>
-          <div style={{ height: 1, background: "rgba(255,255,255,0.12)" }} />
-          <InkStats items={stats.slice(0, 3)} />
         </div>
 
-        <div className="absolute top-0 left-0 right-0 h-[3px]" style={{ background: G }} />
-      </div>
-
-      {/* ── Right: 2×2 cards ── */}
-      <div className="flex-1 flex flex-col justify-center pl-12 pr-12 py-12 gap-7">
-
-        <div>
-          <Kicker text="Our Advantages" />
-          <h3 className="font-display font-black leading-none" style={{ fontSize: "1.9rem", color: TW }}>
-            Built For Accountability
-          </h3>
-        </div>
-
-        <div className="grid grid-cols-2 gap-4">
+        {/* 2×2 cards */}
+        <div className="flex-1 grid grid-cols-2 gap-4">
           {whyNGT.items.map((item, i) => (
-            <div key={item.title}
-              className="relative flex flex-col gap-3 p-6 overflow-hidden rounded-xl"
-              style={{ background: SF, border: `1px solid ${BR}` }}>
+            <div key={item.title} className="relative flex flex-col p-6 overflow-hidden rounded-xl"
+              style={{ background: D2, border: `1px solid ${D4}` }}>
 
-              <div className="absolute top-0 left-0 right-0 h-[2px]" style={{ background: accents[i] }} />
-              <div className="absolute bottom-0 right-0 w-16 h-16 rounded-tl-full"
-                style={{ background: `${accents[i]}0d` }} />
+              {/* Accent corner */}
+              <div className="absolute top-0 left-0 w-full h-[2px]" style={{ background: accents[i] }} />
+              <div className="absolute bottom-0 right-0 w-16 h-16 rounded-tl-full" style={{
+                background: `${accents[i]}08`,
+              }} />
 
-              <div className="w-10 h-10 flex items-center justify-center rounded-lg"
-                style={{ background: `${accents[i]}14`, color: accents[i] }}>
+              <div className="mb-4 w-10 h-10 flex items-center justify-center rounded-lg"
+                style={{ background: `${accents[i]}18`, color: accents[i] }}>
                 {WHY_ICONS[item.icon]}
               </div>
-              <h3 className="font-display font-black text-[13px]" style={{ color: TW }}>
+              <h3 className="font-display font-black text-[14px] mb-2" style={{ color: TW }}>
                 {item.title}
               </h3>
               <p className="font-body text-[10.5px] leading-relaxed" style={{ color: T2 }}>
@@ -826,12 +778,15 @@ export function Slide10WhyNGT() {
         </div>
       </div>
 
+      <div className="absolute left-0 top-0 bottom-0 w-[3px]"
+        style={{ background: `linear-gradient(to bottom, ${G}, ${BL})` }} />
+
       <SlideNum n={10} />
     </div>
   );
 }
 
-// ─── SLIDE 11–23 · Projects ─────────────────────────────────────────────────
+// ─── SLIDE 11–23 · Projects ───────────────────────────────────────────────────
 
 export function Slide11Project1()  { return <ProjectSlide p={projects.items[0]}  n={11} />; }
 export function Slide12Project2()  { return <ProjectSlide p={projects.items[1]}  n={12} />; }
@@ -848,75 +803,124 @@ export function Slide22Project12() { return <ProjectSlide p={projects.items[11]}
 export function Slide23Project13() { return <ProjectSlide p={projects.items[12]} n={23} />; }
 
 function ProjectSlide({ p, n }: { p: (typeof projects.items)[0]; n: number }) {
-  const accent = (n - 11) % 2 === 0 ? GD : BLD;
+  const accent = (n - 11) % 2 === 0 ? G : BL;
+
+  // Light palette
+  const LW   = "#ffffff";
+  const LF0  = "#f8f9fa";
+  const LF1  = "#f1f3f5";
+  const LBD  = "#1a2340";
+  const LBD2 = "#4a5568";
+  const LBD3 = "#94a3b8";
+  const LD   = "#e2e8f0";
 
   const scopePoints = p.scope.split(";").map(s => s.trim()).filter(Boolean);
 
   return (
-    <div style={{ ...SLIDE, background: L0, display: "flex" }}>
+    <div style={{ ...SLIDE, background: LW }}>
 
-      {/* ── Left: ink panel with client branding ── */}
-      <div className="relative flex-shrink-0 flex flex-col justify-between overflow-hidden"
-        style={{ width: "40%", background: INK }}>
-        <InkGlow color={BL} />
+      {/* ── Left: client branding panel (38%) ── */}
+      <div className="absolute left-0 top-0 bottom-0 flex flex-col items-center justify-center gap-6 px-10"
+        style={{ width: "38%", borderRight: `1px solid ${LD}`, background: LF0 }}>
+
+        {/* Top accent bar */}
+        <div className="absolute top-0 left-0 right-0 h-[2px]" style={{ background: accent }} />
+        {/* Left edge */}
+        <div className="absolute left-0 top-0 bottom-0 w-[3px]" style={{ background: accent }} />
+        {/* Bottom rule */}
+        <div className="absolute bottom-0 left-0 right-0 h-[1px]" style={{ background: LD }} />
 
         {/* Ghost project number watermark */}
         <div className="absolute bottom-0 right-0 font-display font-black select-none pointer-events-none"
-          style={{ fontSize: "10rem", color: "rgba(255,255,255,0.05)", letterSpacing: "-0.06em", lineHeight: 0.85 }}>
+          style={{ fontSize: "11rem", color: `${accent}22`, letterSpacing: "-0.06em", lineHeight: 0.85 }}>
           {p.number}
         </div>
 
-        {/* Top block */}
-        <div className="relative z-10 flex flex-col gap-5 pl-12 pr-10 pt-12">
-          <BrandLockup onInk />
-          <Eyebrow text="Selected Projects" />
-          <h2 className="font-display font-black uppercase leading-[0.95] tracking-[-0.01em]"
-            style={{ fontSize: "1.5rem", color: "#ffffff" }}>
-            {p.title}
-          </h2>
-          <DashRow />
+        {/* Ambient glow */}
+        <div className="absolute pointer-events-none"
+          style={{
+            width: 260, height: 260,
+            background: `radial-gradient(ellipse, ${accent}10 0%, transparent 70%)`,
+            top: "50%", left: "50%",
+            transform: "translate(-50%, -50%)",
+          }} />
+
+        {/* Eyebrow */}
+        <div className="absolute top-7 left-10">
+          <Eyebrow text="Selected Projects" color={accent} />
         </div>
 
-        {/* Bottom block: client identity */}
-        <div className="relative z-10 flex flex-col items-start gap-4 pl-12 pr-10 pb-12">
-          <div className="relative w-full rounded-xl overflow-hidden"
-            style={{ background: "#ffffff", border: "1px solid rgba(255,255,255,0.12)", height: 130, padding: 14 }}>
-            <Image src={p.clientLogo} alt={p.client} fill loading="eager"
-              className="object-contain" sizes="460px" />
+        {/* Logo */}
+        <div className="relative w-full" style={{ height: 160 }}>
+          <Image
+            src={p.clientLogo}
+            alt={p.client}
+            fill
+            className="object-contain"
+            sizes="460px"
+          />
+        </div>
+
+        {/* Client name + meta */}
+        <div className="flex flex-col items-center gap-3 w-full">
+          <div className="flex items-center gap-2">
+            <div style={{ width: 20, height: 2, background: accent, borderRadius: 1 }} />
+            <div style={{ width: 10, height: 2, background: LD, borderRadius: 1 }} />
           </div>
-          <p className="font-display font-black leading-tight" style={{ fontSize: "1.05rem", color: IW }}>
+          <p className="font-display font-black leading-tight text-center"
+            style={{ fontSize: "1.1rem", color: LBD }}>
             {p.client}
           </p>
-          <p className="font-body text-[8px] font-bold tracking-[0.24em] uppercase" style={{ color: IM }}>
+          <p className="font-body text-[8px] font-bold tracking-[0.24em] uppercase"
+            style={{ color: LBD3 }}>
             {p.category} · {p.year}
           </p>
-          <div style={{ height: 1, background: "rgba(255,255,255,0.12)", width: "100%" }} />
+        </div>
+
+        {/* Counter */}
+        <div className="absolute bottom-6 right-7">
           <p className="font-display font-black leading-none"
-            style={{ fontSize: "1rem", color: "rgba(255,255,255,0.45)" }}>
+            style={{ fontSize: "1rem", color: `${accent}50` }}>
             {String(n - 10).padStart(2, "0")}
-            <span className="font-body text-[9px]" style={{ color: "rgba(255,255,255,0.25)" }}>
+            <span className="font-body text-[9px]" style={{ color: `${accent}30` }}>
               /{String(projects.items.length).padStart(2, "0")}
             </span>
           </p>
         </div>
-
-        <div className="absolute top-0 left-0 right-0 h-[3px]" style={{ background: G }} />
       </div>
 
-      {/* ── Right: project detail cards ── */}
-      <div className="flex-1 flex flex-col justify-center pl-12 pr-12 py-10 gap-6">
+      {/* ── Right: content panel (62%) ── */}
+      <div className="absolute right-0 top-0 bottom-0 flex flex-col justify-center pl-10 pr-10 py-8 overflow-hidden"
+        style={{ width: "62%", background: LW }}>
 
-        {/* Scope card */}
-        <div className="relative p-6 rounded-xl" style={{ background: SF, border: `1px solid ${BR}` }}>
-          <div className="absolute top-0 left-0 right-0 h-[2px]" style={{ background: accent }} />
-          <p className="font-body text-[8px] font-bold tracking-[0.26em] uppercase mb-3" style={{ color: accent }}>
+        {/* Top rule */}
+        <div className="absolute top-0 left-0 right-0 h-[2px]"
+          style={{ background: `linear-gradient(to right, ${accent}, transparent 60%)` }} />
+
+        {/* Title */}
+        <h2 className="font-display font-black leading-[0.9] mb-5"
+          style={{ fontSize: "1.9rem", color: LBD }}>
+          {p.title}
+        </h2>
+
+        {/* Divider */}
+        <div className="flex items-center gap-2 mb-6">
+          <div style={{ width: 24, height: 2, background: accent, borderRadius: 1 }} />
+          <div style={{ width: 14, height: 2, background: LD, borderRadius: 1 }} />
+        </div>
+
+        {/* Scope */}
+        <div className="mb-6">
+          <p className="font-body text-[8px] font-bold tracking-[0.26em] uppercase mb-3"
+            style={{ color: LBD3 }}>
             Scope of Work
           </p>
-          <div className="flex flex-col gap-2.5">
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {scopePoints.map((point, i) => (
               <div key={i} className="flex items-start gap-2.5">
-                <div className="flex-shrink-0 mt-[6px] w-[4px] h-[4px] rounded-full" style={{ background: accent }} />
-                <p className="font-body text-[11px] leading-snug" style={{ color: T2 }}>
+                <div className="flex-shrink-0 mt-[6px] w-[4px] h-[4px] rounded-full"
+                  style={{ background: accent }} />
+                <p className="font-body text-[11px] leading-snug" style={{ color: LBD2 }}>
                   {point}
                 </p>
               </div>
@@ -924,28 +928,20 @@ function ProjectSlide({ p, n }: { p: (typeof projects.items)[0]; n: number }) {
           </div>
         </div>
 
-        {/* Outcome card */}
-        <div className="relative p-6 rounded-xl" style={{ background: SF, border: `1px solid ${BR}` }}>
-          <div className="absolute top-0 left-0 right-0 h-[2px]" style={{ background: accent }} />
-          <p className="font-body text-[8px] font-bold tracking-[0.26em] uppercase mb-2" style={{ color: accent }}>
-            Outcome
-          </p>
-          <p className="font-body text-[11.5px] leading-relaxed" style={{ color: T2 }}>
-            {p.outcome}
-          </p>
-        </div>
-
-        {/* Meta strip */}
-        <div className="flex items-center justify-between px-5 py-4 rounded-xl" style={{ background: INK }}>
-          <div className="flex items-center gap-3">
-            <ArrowRight size={15} strokeWidth={2} style={{ color: G }} />
-            <p className="font-body text-[10.5px] font-semibold" style={{ color: IW }}>
-              {p.category} · {p.year}
+        {/* Outcome */}
+        <div className="flex gap-3 p-4 rounded-xl"
+          style={{ background: `${accent}0c`, border: `1px solid ${accent}22` }}>
+          <div className="flex-shrink-0 mt-0.5 w-1 rounded-full self-stretch"
+            style={{ background: accent }} />
+          <div>
+            <p className="font-body text-[8px] font-bold tracking-[0.26em] uppercase mb-1.5"
+              style={{ color: tx(accent) }}>
+              Outcome
+            </p>
+            <p className="font-body text-[11px] leading-relaxed" style={{ color: LBD2 }}>
+              {p.outcome}
             </p>
           </div>
-          <p className="font-body text-[10px] font-bold tracking-[0.1em]" style={{ color: IM }}>
-            Project {String(n - 10).padStart(2, "0")} of {String(projects.items.length).padStart(2, "0")}
-          </p>
         </div>
       </div>
 
@@ -954,95 +950,137 @@ function ProjectSlide({ p, n }: { p: (typeof projects.items)[0]; n: number }) {
   );
 }
 
-// ─── SLIDE 24–25 · Team ─────────────────────────────────────────────────────
-
-function TeamMemberCard({ m, accent, wide = false }: { m: (typeof team.members)[0]; accent: string; wide?: boolean }) {
-  return (
-    <div className="relative flex flex-1 overflow-hidden rounded-xl"
-      style={{ background: SF, border: `1px solid ${BR}` }}>
-
-      <div className="absolute left-0 top-0 bottom-0 w-[3px]" style={{ background: accent }} />
-
-      {/* Photo */}
-      <div className="relative flex-shrink-0 overflow-hidden"
-        style={{ width: wide ? 170 : 130, marginLeft: 3 }}>
-        <Image src={m.photo} alt={m.name} fill loading="eager"
-          className="object-cover object-top" sizes="340px" quality={85} />
-        <div className="absolute inset-0"
-          style={{ background: `linear-gradient(to right, transparent 78%, ${SF})` }} />
-      </div>
-
-      {/* Text */}
-      <div className="flex flex-col justify-center pl-4 pr-4 py-3 flex-1 min-w-0">
-        <p className="font-display font-black text-[12.5px] leading-tight truncate" style={{ color: TW }}>
-          {m.name}
-        </p>
-        <p className="font-body text-[8px] font-bold tracking-[0.15em] uppercase mt-1 mb-2 leading-tight"
-          style={{ color: accent }}>
-          {m.role}
-        </p>
-        <p className="font-body text-[9.5px] leading-relaxed line-clamp-3" style={{ color: T2 }}>
-          {m.bio}
-        </p>
-      </div>
-    </div>
-  );
-}
+// ─── SLIDE 24–25 · Team ───────────────────────────────────────────────────────
 
 export function Slide24Team1() {
   const [featured, ...rest] = team.members.slice(0, 6);
+
   return (
-    <div style={{ ...SLIDE, background: L0, display: "flex" }}>
+    <div style={{ ...SLIDE, background: D0 }}>
 
-      {/* ── Left: ink panel with featured member ── */}
-      <div className="relative flex-shrink-0 overflow-hidden" style={{ width: "38%", background: INK }}>
-        <Image src={featured.photo} alt={featured.name} fill loading="eager"
-          className="object-cover object-top" sizes="486px" quality={90} style={{ opacity: 0.5 }} />
-        <div className="absolute inset-0" style={{
-          background: `linear-gradient(to top, ${INK}f2 0%, ${INK}99 40%, ${INK}66 100%)`,
-        }} />
-        <InkGlow />
+      {/* Top rule */}
+      <div className="absolute top-0 left-0 right-0 h-[2px]"
+        style={{ background: `linear-gradient(to right, ${G}, ${BL})` }} />
+      {/* Left edge */}
+      <div className="absolute left-0 top-0 bottom-0 w-[3px]"
+        style={{ background: `linear-gradient(to bottom, ${G}, ${BL})` }} />
 
-        {/* Overlay identity */}
-        <div className="absolute top-0 left-0 right-0 h-[3px]" style={{ background: G }} />
-        <div className="absolute top-10 left-10 right-10">
-          <BrandLockup onInk />
-        </div>
+      {/* ── Layout: featured left + right panel ── */}
+      <div className="absolute inset-0 flex pl-6 pr-7 py-6 gap-5">
 
-        <div className="absolute bottom-0 left-0 right-0 px-10 pb-10 pt-16">
-          <Eyebrow text="Our People" />
-          <p className="font-display font-black leading-tight mb-1" style={{ fontSize: "1.6rem", color: "#ffffff" }}>
-            {featured.name}
-          </p>
-          <p className="font-body text-[9px] font-bold tracking-[0.2em] uppercase mb-3" style={{ color: G }}>
-            {featured.role}
-          </p>
-          <div style={{ height: 1, background: "rgba(255,255,255,0.12)", marginBottom: 10 }} />
-          <p className="font-body text-[9.5px] leading-relaxed line-clamp-3" style={{ color: IS }}>
-            {featured.bio}
-          </p>
-        </div>
-      </div>
+        {/* ── FEATURED CARD ── */}
+        <div className="relative flex-shrink-0 overflow-hidden rounded-2xl"
+          style={{ width: 320, border: `1px solid ${G}35` }}>
 
-      {/* ── Right: member cards ── */}
-      <div className="flex-1 flex flex-col pl-10 pr-10 py-10 gap-6">
+          {/* Full-height photo — no opacity reduction */}
+          <Image
+            src={featured.photo}
+            alt={featured.name}
+            fill
+            className="object-cover object-top"
+            sizes="640px"
+            quality={90}
+          />
 
-        <div className="flex items-end justify-between flex-shrink-0">
-          <div>
-            <Kicker text="Our People" />
-            <h2 className="font-display font-black leading-none" style={{ fontSize: "2.2rem", color: TW }}>
-              Meet Our <span style={{ color: GD }}>Team</span>
-            </h2>
+          {/* Only a bottom gradient — keep the face sharp */}
+          <div className="absolute inset-0"
+            style={{ background: `linear-gradient(to top, ${D0} 0%, ${D0}e0 22%, ${D0}80 42%, transparent 65%)` }} />
+
+          {/* Top badge row */}
+          <div className="absolute top-4 left-4 right-4 flex items-center justify-between">
+            <Eyebrow text="Our People" color={G} />
+            <div className="px-2 py-1 rounded" style={{ background: `${D0}cc`, border: `1px solid ${D4}` }}>
+              <p className="font-body text-[8px] tracking-[0.12em]" style={{ color: T3 }}>
+                01 — 06 / {team.members.length}
+              </p>
+            </div>
           </div>
-          <p className="font-body text-[9px] tracking-[0.14em] pb-1" style={{ color: T3 }}>
-            01 — 06 / {team.members.length}
-          </p>
+
+          {/* Top accent bar */}
+          <div className="absolute top-0 left-0 right-0 h-[3px]" style={{ background: G }} />
+
+          {/* Name / role / bio — bottom overlay */}
+          <div className="absolute bottom-0 left-0 right-0 px-5 pb-5 pt-8">
+            <p className="font-display font-black leading-tight mb-1"
+              style={{ fontSize: "1.45rem", color: TW }}>
+              {featured.name}
+            </p>
+            <p className="font-body text-[9px] font-bold tracking-[0.2em] uppercase mb-3"
+              style={{ color: G }}>
+              {featured.role}
+            </p>
+            <div style={{ height: 1, background: `${G}30`, marginBottom: 10 }} />
+            <p className="font-body text-[9.5px] leading-relaxed line-clamp-3" style={{ color: T2 }}>
+              {featured.bio}
+            </p>
+          </div>
         </div>
 
+        {/* ── RIGHT PANEL ── */}
         <div className="flex-1 flex flex-col gap-4">
-          {rest.map((m, i) => (
-            <TeamMemberCard key={m.name} m={m} accent={i % 2 === 0 ? BLD : GD} wide={i === rest.length - 1} />
-          ))}
+
+          {/* Heading */}
+          <div className="flex-shrink-0">
+            <h2 className="font-display font-black leading-none"
+              style={{ fontSize: "2.5rem", color: TW }}>
+              Meet Our <span style={{ color: G }}>Team</span>
+            </h2>
+            <div className="flex items-center gap-2 mt-2">
+              <div style={{ width: 28, height: 2, background: G, borderRadius: 1 }} />
+              <div style={{ width: 16, height: 2, background: BL, borderRadius: 1 }} />
+            </div>
+          </div>
+
+          {/* 5 cards in 2-col grid — rows stretch to fill height, last card spans full width */}
+          <div className="flex-1 grid grid-cols-2 grid-rows-3 gap-3">
+            {rest.map((m, i) => {
+              const ac = i % 2 === 0 ? BL : G;
+              const isLast = i === rest.length - 1;
+              return (
+                <div key={m.name}
+                  className="relative flex overflow-hidden rounded-xl"
+                  style={{
+                    background: D2,
+                    border: `1px solid ${D4}`,
+                    ...(isLast ? { gridColumn: "1 / -1" } : {}),
+                  }}>
+
+                  {/* Left accent bar */}
+                  <div className="absolute left-0 top-0 bottom-0 w-[2px]" style={{ background: ac }} />
+
+                  {/* Photo */}
+                  <div className="relative flex-shrink-0 overflow-hidden"
+                    style={{ width: isLast ? 170 : 140, marginLeft: 2 }}>
+                    <Image
+                      src={m.photo}
+                      alt={m.name}
+                      fill
+                      className="object-cover object-top"
+                      sizes="340px"
+                      quality={85}
+                    />
+                    <div className="absolute inset-0"
+                      style={{ background: `linear-gradient(to right, transparent 75%, ${D2})` }} />
+                  </div>
+
+                  {/* Text */}
+                  <div className="flex flex-col justify-center pl-3 pr-3 py-3 flex-1 min-w-0">
+                    <p className="font-display font-black text-[12px] leading-tight truncate"
+                      style={{ color: TW }}>
+                      {m.name}
+                    </p>
+                    <p className="font-body text-[8px] font-bold tracking-[0.15em] uppercase mt-1 mb-2 leading-tight"
+                      style={{ color: ac }}>
+                      {m.role}
+                    </p>
+                    <p className="font-body text-[9px] leading-relaxed line-clamp-2" style={{ color: T2 }}>
+                      {m.bio}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
 
@@ -1052,43 +1090,84 @@ export function Slide24Team1() {
 }
 
 export function Slide25Team2() {
-  const batch = team.members.slice(6);
+  const batch = team.members.slice(6);  // Meron, Dabala, Abiyot
+
   return (
-    <div style={{ ...SLIDE, background: L0, display: "flex" }}>
+    <div style={{ ...SLIDE, background: D0 }}>
 
-      {/* ── Left: ink panel ── */}
-      <div className="relative flex-shrink-0 flex flex-col justify-between overflow-hidden"
-        style={{ width: "36%", background: INK }}>
-        <InkGlow />
+      {/* Top rule */}
+      <div className="absolute top-0 left-0 right-0 h-[2px]"
+        style={{ background: `linear-gradient(to right, ${G}, ${BL})` }} />
+      {/* Left edge */}
+      <div className="absolute left-0 top-0 bottom-0 w-[3px]"
+        style={{ background: `linear-gradient(to bottom, ${G}, ${BL})` }} />
 
-        <div className="relative z-10 flex flex-col gap-6 pl-12 pr-10 pt-12">
-          <BrandLockup onInk />
-          <Eyebrow text="Our People" />
-          <h2 className="font-display font-black uppercase leading-[0.9] tracking-[-0.02em]"
-            style={{ fontSize: "2.8rem", color: "#ffffff" }}>
-            Meet<br />Our<br /><span style={{ color: G }}>Team</span>
+      <div className="absolute inset-0 flex flex-col pl-6 pr-7 py-6 gap-5">
+
+        {/* Header — matches Slide 19 exactly */}
+        <div className="flex-shrink-0">
+          <h2 className="font-display font-black leading-none"
+            style={{ fontSize: "2.5rem", color: TW }}>
+            Meet Our <span style={{ color: G }}>Team</span>
           </h2>
-          <DashRow />
+          <div className="flex items-center gap-2 mt-2">
+            <div style={{ width: 28, height: 2, background: G, borderRadius: 1 }} />
+            <div style={{ width: 16, height: 2, background: BL, borderRadius: 1 }} />
+          </div>
         </div>
 
-        <div className="relative z-10 flex flex-col gap-6 pl-12 pr-10 pb-12">
-          <p className="font-body text-[11px] leading-relaxed max-w-[92%]" style={{ color: IS }}>
-            Multidisciplinary engineers, managers, and specialists behind every delivery.
-          </p>
-          <div style={{ height: 1, background: "rgba(255,255,255,0.12)" }} />
-          <p className="font-body text-[9px] tracking-[0.14em]" style={{ color: IM }}>
+        {/* Page counter */}
+        <div className="absolute top-6 right-7">
+          <p className="font-body text-[9px] tracking-[0.14em]" style={{ color: T3 }}>
             07 — {team.members.length} / {team.members.length}
           </p>
         </div>
 
-        <div className="absolute top-0 left-0 right-0 h-[3px]" style={{ background: G }} />
-      </div>
+        {/* 3 equal horizontal cards stacked — same card style as Slide 19 side cards */}
+        <div className="flex-1 flex flex-col gap-3">
+          {batch.map((m, i) => {
+            const ac = [BL, G, BL][i];
+            return (
+              <div key={m.name}
+                className="relative flex flex-1 overflow-hidden rounded-xl"
+                style={{ background: D2, border: `1px solid ${D4}` }}>
 
-      {/* ── Right: remaining member cards ── */}
-      <div className="flex-1 flex flex-col pl-12 pr-12 py-12 gap-5">
-        {batch.map((m, i) => (
-          <TeamMemberCard key={m.name} m={m} accent={[BLD, GD, BLD][i]} />
-        ))}
+                {/* Left accent bar */}
+                <div className="absolute left-0 top-0 bottom-0 w-[2px]" style={{ background: ac }} />
+
+                {/* Photo */}
+                <div className="relative flex-shrink-0 overflow-hidden"
+                  style={{ width: 140, marginLeft: 2 }}>
+                  <Image
+                    src={m.photo}
+                    alt={m.name}
+                    fill
+                    className="object-cover object-top"
+                    sizes="280px"
+                    quality={85}
+                  />
+                  <div className="absolute inset-0"
+                    style={{ background: `linear-gradient(to right, transparent 75%, ${D2})` }} />
+                </div>
+
+                {/* Text */}
+                <div className="flex flex-col justify-center pl-4 pr-4 py-4 flex-1 min-w-0">
+                  <p className="font-display font-black text-[13px] leading-tight truncate"
+                    style={{ color: TW }}>
+                    {m.name}
+                  </p>
+                  <p className="font-body text-[8px] font-bold tracking-[0.15em] uppercase mt-1 mb-2 leading-tight"
+                    style={{ color: ac }}>
+                    {m.role}
+                  </p>
+                  <p className="font-body text-[10px] leading-relaxed line-clamp-3" style={{ color: T2 }}>
+                    {m.bio}
+                  </p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
       </div>
 
       <SlideNum n={25} />
@@ -1096,74 +1175,94 @@ export function Slide25Team2() {
   );
 }
 
-// ─── SLIDE 26 · Clients ─────────────────────────────────────────────────────
+// ─── SLIDE 26 · Clients ───────────────────────────────────────────────────────
 
 export function Slide26Clients() {
   const sectors = ["Government", "Education", "Aviation", "Banking", "Energy", "Industry"];
 
+  // Light palette for this slide
+  const LW  = "#ffffff";
+  const LF0 = "#f8f9fa";
+  const LF1 = "#f1f3f5";
+  const LBD = "#1a2340";   // dark ink for text
+  const LBD2= "#4a5568";   // body text
+  const LBD3= "#94a3b8";   // muted
+
   return (
-    <div style={{ ...SLIDE, background: L0, display: "flex" }}>
+    <div style={{ ...SLIDE, background: LW }}>
 
-      {/* ── Left: ink panel ── */}
-      <div className="relative flex-shrink-0 flex flex-col justify-between overflow-hidden"
-        style={{ width: "38%", background: INK }}>
-        <InkGlow />
+      {/* Subtle green glow top-right */}
+      <div className="absolute pointer-events-none" style={{
+        right: -40, top: -40, width: 400, height: 400,
+        background: `radial-gradient(ellipse, ${G}18 0%, transparent 65%)`,
+      }} />
 
-        <div className="relative z-10 flex flex-col gap-6 pl-12 pr-10 pt-12">
-          <BrandLockup onInk />
-          <Eyebrow text="Trusted By" />
-          <h2 className="font-display font-black uppercase leading-[0.9] tracking-[-0.02em]"
-            style={{ fontSize: "3rem", color: "#ffffff" }}>
-            Our<br /><span style={{ color: G }}>Clients</span>
-          </h2>
-          <DashRow />
-        </div>
+      {/* Top rule */}
+      <div className="absolute top-0 left-0 right-0 h-[2px]"
+        style={{ background: `linear-gradient(to right, ${G}, ${BL})` }} />
+      {/* Left edge */}
+      <div className="absolute left-0 top-0 bottom-0 w-[3px]"
+        style={{ background: `linear-gradient(to bottom, ${G}, ${BL})` }} />
+      {/* Bottom rule */}
+      <div className="absolute bottom-0 left-0 right-0 h-[2px]"
+        style={{ background: `linear-gradient(to right, ${G}, ${BL})` }} />
 
-        <div className="relative z-10 flex flex-col gap-6 pl-12 pr-10 pb-12">
-          <p className="font-body text-[11px] leading-relaxed max-w-[92%]" style={{ color: IS }}>
-            Institutions that trust NGT to design, build, and support their critical infrastructure.
-          </p>
-          <div style={{ height: 1, background: "rgba(255,255,255,0.12)" }} />
-          <InkStats items={[{ value: `${clients.items.length}+`, label: "Enterprise Clients" }]} />
-        </div>
+      {/* ── Two-column layout ── */}
+      <div className="absolute inset-0 flex pl-10 pr-10 py-9 gap-10">
 
-        <div className="absolute top-0 left-0 right-0 h-[3px]" style={{ background: G }} />
-      </div>
+        {/* LEFT — headline + sectors */}
+        <div className="flex-shrink-0 flex flex-col justify-between"
+          style={{ width: 220, borderRight: `1px solid #e2e8f0`, paddingRight: 32 }}>
 
-      {/* ── Right: sector chips + logo grid ── */}
-      <div className="flex-1 flex flex-col pl-12 pr-12 py-10 gap-6">
-
-        {/* Header row */}
-        <div className="flex items-end justify-between flex-shrink-0">
           <div>
-            <Kicker text="Sector Coverage" />
-            <h3 className="font-display font-black leading-none" style={{ fontSize: "1.8rem", color: TW }}>
-              Where We Deliver
-            </h3>
+            <Eyebrow text="Trusted By" color={G} />
+            <h2 className="font-display font-black leading-[0.88] mb-4"
+              style={{ fontSize: "2.9rem", color: LBD }}>
+              Our<br /><span style={{ color: GD }}>Clients</span>
+            </h2>
+            <p className="font-body text-[10px] leading-relaxed" style={{ color: LBD2 }}>
+              Institutions that trust NGT to design, build, and support their critical infrastructure.
+            </p>
           </div>
-          <div className="flex flex-wrap gap-2 justify-end max-w-[420px]">
+
+          {/* Sector list */}
+          <div className="flex flex-col gap-[9px]">
+            <p className="font-body text-[8px] font-bold tracking-[0.24em] uppercase mb-1"
+              style={{ color: LBD3 }}>Sectors</p>
             {sectors.map((s, i) => (
-              <div key={s} className="flex items-center gap-2 px-3 py-1.5 rounded-full"
-                style={{ background: SF, border: `1px solid ${BR}` }}>
-                <div style={{ width: 5, height: 5, borderRadius: "50%", background: i % 2 === 0 ? GD : BLD, flexShrink: 0 }} />
-                <p className="font-body text-[9.5px] font-semibold" style={{ color: T2 }}>{s}</p>
+              <div key={s} className="flex items-center gap-2.5">
+                <div style={{ width: 5, height: 5, borderRadius: "50%", background: i % 2 === 0 ? G : BL, flexShrink: 0 }} />
+                <p className="font-body text-[10.5px]" style={{ color: LBD2 }}>{s}</p>
               </div>
             ))}
+          </div>
+
+          {/* Client count */}
+          <div>
+            <p className="font-display font-black leading-none" style={{ fontSize: "2.4rem", color: GD }}>
+              {clients.items.length}+
+            </p>
+            <p className="font-body text-[9px] tracking-[0.16em] uppercase mt-1.5" style={{ color: LBD3 }}>
+              Enterprise Clients
+            </p>
           </div>
         </div>
 
-        {/* Logo grid card */}
-        <div className="relative flex-1 p-8 rounded-xl" style={{ background: SF, border: `1px solid ${BR}` }}>
-          <div className="absolute top-0 left-0 right-0 h-[2px]"
-            style={{ background: `linear-gradient(to right, ${GD}, ${BLD})` }} />
-          <div className="grid grid-cols-5 grid-rows-3 gap-x-6 gap-y-4 content-center items-center justify-items-center h-full">
-            {clients.items.map((c) => (
-              <div key={c.name} className="relative w-full flex items-center justify-center" style={{ height: 72 }}>
-                <Image src={c.logo} alt={c.name} fill loading="eager"
-                  className="object-contain object-center" sizes="200px" />
-              </div>
-            ))}
-          </div>
+        {/* RIGHT — logo grid */}
+        <div className="flex-1 grid grid-cols-5 grid-rows-3 gap-x-6 gap-y-5 content-center items-center justify-items-center">
+          {clients.items.map((c) => (
+            <div key={c.name}
+              className="relative w-full flex items-center justify-center"
+              style={{ height: 80 }}>
+              <Image
+                src={c.logo}
+                alt={c.name}
+                fill
+                className="object-contain object-center"
+                sizes="200px"
+              />
+            </div>
+          ))}
         </div>
       </div>
 
@@ -1172,167 +1271,219 @@ export function Slide26Clients() {
   );
 }
 
-// ─── SLIDE 27 · Technology Partners ────────────────────────────────────────
+// ─── SLIDE 27 · Technology Partners ──────────────────────────────────────────
 
 export function Slide27Partners() {
   return (
-    <div style={{ ...SLIDE, background: L0, display: "flex" }}>
+    <div style={{ ...SLIDE, background: D1 }}>
+      <DiagBg color={BL} opacity={0.07} />
+      <DiagBg color={G} opacity={0.05} />
 
-      {/* ── Left: ink panel ── */}
-      <div className="relative flex-shrink-0 flex flex-col justify-between overflow-hidden"
-        style={{ width: "38%", background: INK }}>
-        <InkGlow color={BL} />
+      {/* Top + left rules */}
+      <div className="absolute top-0 left-0 right-0 h-[2px]"
+        style={{ background: `linear-gradient(to right, ${G}, ${BL})` }} />
+      <div className="absolute left-0 top-0 bottom-0 w-[3px]"
+        style={{ background: `linear-gradient(to bottom, ${G}, ${BL})` }} />
 
-        <div className="relative z-10 flex flex-col gap-6 pl-12 pr-10 pt-12">
-          <BrandLockup onInk />
-          <Eyebrow text="Our Ecosystem" color={BL} />
-          <h2 className="font-display font-black uppercase leading-[0.9] tracking-[-0.02em]"
-            style={{ fontSize: "2.6rem", color: "#ffffff" }}>
-            Technology<br /><span style={{ color: BL }}>Partners</span>
-          </h2>
-          <DashRow a={BL} b={G} />
-        </div>
+      <div className="absolute inset-0 flex pl-14 pr-12 py-10 gap-10">
 
-        <div className="relative z-10 flex flex-col gap-6 pl-12 pr-10 pb-12">
-          <p className="font-body text-[11px] leading-relaxed max-w-[92%]" style={{ color: IS }}>
-            Tier-1 global brands powering every solution we design and deliver.
-          </p>
-          <div style={{ height: 1, background: "rgba(255,255,255,0.12)" }} />
-          <InkStats items={[{ value: `${partners.items.length}`, label: "Global Partners" }]} />
-        </div>
+        {/* ── Left rail — headline + framing ── */}
+        <div className="flex-shrink-0 flex flex-col justify-between"
+          style={{ width: 265, borderRight: `1px solid ${D3}`, paddingRight: 36 }}>
 
-        <div className="absolute top-0 left-0 right-0 h-[3px]" style={{ background: BL }} />
-      </div>
-
-      {/* ── Right: partner grid — logos only, no card boxes */}
-      <div className="flex-1 flex flex-col pl-12 pr-12 py-10 gap-6">
-
-        <div className="flex items-end justify-between flex-shrink-0">
           <div>
-            <Kicker text="Technology Ecosystem" color={BLD} />
-            <h3 className="font-display font-black leading-none" style={{ fontSize: "1.8rem", color: TW }}>
-              Brands We Build With
-            </h3>
+            <Eyebrow text="Our Ecosystem" color={BL} />
+            <h2 className="font-display font-black leading-[0.88]"
+              style={{ fontSize: "2.7rem", color: TW }}>
+              Technology<br /><span style={{ color: BL }}>Partners</span>
+            </h2>
+            <div className="flex items-center gap-2 mt-4 mb-6">
+              <div style={{ width: 30, height: 2, background: G, borderRadius: 1 }} />
+              <div style={{ width: 16, height: 2, background: BL, borderRadius: 1 }} />
+            </div>
+            <p className="font-body text-[10.5px] leading-relaxed" style={{ color: T2 }}>
+              We build on tier-1 global platforms. Long-standing relationships with
+              leading vendors keep every solution we deliver certified, supported,
+              and built on genuine equipment.
+            </p>
           </div>
-          <p className="font-body text-[9px] tracking-[0.14em] pb-1" style={{ color: T3 }}>
-            {partners.items.length} technology partners
-          </p>
-        </div>
 
-        <div className="flex-1 grid grid-cols-5 content-center gap-x-6 gap-y-8">
-          {partners.items.map((p) => (
-            <div key={p.name} className="flex flex-col items-center justify-center gap-2">
-              <div className="relative w-full" style={{ height: 52 }}>
-                <Image src={p.logo} alt={p.name} fill loading="eager"
-                  className="object-contain" sizes="160px" />
-              </div>
-              <p className="font-body text-[8px] text-center tracking-[0.1em] font-medium" style={{ color: T3 }}>
-                {p.name}
+          {/* Ecosystem stats */}
+          <div className="flex flex-col gap-5">
+            <div style={{ borderLeft: `3px solid ${G}`, paddingLeft: 12 }}>
+              <p className="font-display font-black leading-none" style={{ fontSize: "2.2rem", color: G }}>
+                {partners.items.length}
+              </p>
+              <p className="font-body text-[9px] font-bold tracking-[0.16em] uppercase mt-1" style={{ color: T2 }}>
+                Technology Partners
               </p>
             </div>
-          ))}
+            <div style={{ borderLeft: `3px solid ${BL}`, paddingLeft: 12 }}>
+              <p className="font-display font-black leading-none" style={{ fontSize: "2.2rem", color: BL }}>
+                Tier-1
+              </p>
+              <p className="font-body text-[9px] font-bold tracking-[0.16em] uppercase mt-1" style={{ color: T2 }}>
+                Vendor Standards
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* ── Right — logo grid ── */}
+        <div className="flex-1 flex flex-col justify-center gap-7">
+
+          {/* Row 1 — 5 partners */}
+          <div className="grid grid-cols-5 gap-x-8 gap-y-6">
+            {partners.items.slice(0, 5).map((p, i) => (
+              <PartnerCell key={p.name} name={p.name} logo={p.logo} accent={i % 2 === 0 ? G : BL} />
+            ))}
+          </div>
+
+          {/* Hairline divider */}
+          <div style={{ height: 1, background: `linear-gradient(to right, ${D4}, transparent 85%)` }} />
+
+          {/* Row 2 — 5 partners */}
+          <div className="grid grid-cols-5 gap-x-8 gap-y-6">
+            {partners.items.slice(5).map((p, i) => (
+              <PartnerCell key={p.name} name={p.name} logo={p.logo} accent={i % 2 === 0 ? BL : G} />
+            ))}
+          </div>
         </div>
       </div>
+
+      {/* Bottom rule */}
+      <div className="absolute bottom-0 left-0 right-0 h-[2px]"
+        style={{ background: `linear-gradient(to right, ${G}, ${BL})` }} />
 
       <SlideNum n={27} />
     </div>
   );
 }
 
-// ─── SLIDE 28 · Contact ────────────────────────────────────────────────────
+// Single partner cell — white monochrome logo only, no card, no border, no label.
+function PartnerCell({ name, logo, accent }: { name: string; logo: string; accent: string }) {
+  return (
+    <div className="flex flex-col items-center justify-center">
+      <div className="relative w-full" style={{ height: 58 }}>
+        <Image src={logo} alt={name} fill className="object-contain" sizes="180px"
+          style={{ filter: "brightness(0) invert(1)", opacity: 0.8 }} />
+      </div>
+      <div style={{ width: 14, height: 2, background: accent, borderRadius: 1, marginTop: 14 }} />
+    </div>
+  );
+}
+
+// ─── SLIDE 28 · Contact ───────────────────────────────────────────────────────
 
 export function Slide28Contact() {
   const details = [
-    { icon: <Phone     size={18} strokeWidth={1.6} />, label: "Call Us",  value: company.phone },
-    { icon: <Mail      size={18} strokeWidth={1.6} />, label: "Email",    value: company.email },
-    { icon: <Building2 size={18} strokeWidth={1.6} />, label: "Visit Us", value: company.address },
-    { icon: <Globe     size={18} strokeWidth={1.6} />, label: "Website",  value: company.website },
+    { icon: <Phone     size={16} strokeWidth={1.5} />, label: "Phone",   value: company.phone,   accent: G  },
+    { icon: <Mail      size={16} strokeWidth={1.5} />, label: "Email",   value: company.email,   accent: BL },
+    { icon: <Globe     size={16} strokeWidth={1.5} />, label: "Website", value: company.website, accent: G  },
+    { icon: <Building2 size={16} strokeWidth={1.5} />, label: "Address", value: company.address, accent: BL },
   ];
 
   return (
-    <div style={{ ...SLIDE, background: L0, display: "flex" }}>
+    <div style={{ ...SLIDE, background: D0, display: "flex" }}>
 
-      {/* ── Left: deep green-ink brand panel ── */}
-      <div className="relative flex-shrink-0 flex flex-col justify-between overflow-hidden"
-        style={{ width: "42%", background: INK }}>
-
-        <InkGlow />
-
-        {/* Top brand block */}
-        <div className="relative z-10 flex flex-col gap-6 pl-12 pr-10 pt-12">
-          <BrandLockup onInk />
-          <Eyebrow text="Get In Touch" />
-          <h2 className="font-display font-black uppercase leading-[0.9] tracking-[-0.02em]"
-            style={{ fontSize: "3.4rem", color: "#ffffff" }}>
-            Let&rsquo;s<br />
-            Build<br />
-            <span style={{ color: G }}>Together</span>
-          </h2>
-          <DashRow />
-        </div>
-
-        {/* Bottom stats + closing line */}
-        <div className="relative z-10 flex flex-col gap-6 pl-12 pr-10 pb-12">
-          <p className="font-body text-[11px] leading-relaxed max-w-[92%]" style={{ color: IS }}>
-            From first consultation to commissioning and long-term support — one partner
-            for technology, engineering, and procurement.
-          </p>
-          <div style={{ height: 1, background: "rgba(255,255,255,0.12)" }} />
-          <InkStats items={stats.slice(0, 3)} />
-        </div>
-
-        <div className="absolute top-0 left-0 right-0 h-[3px]" style={{ background: G }} />
+      {/* ── Right: full-bleed office photo (45%) ── */}
+      <div className="absolute right-0 top-0 bottom-0" style={{ width: "45%" }}>
+        <Image
+          src="/Office.jpg"
+          alt="NGT Office"
+          fill
+          className="object-cover"
+          sizes="580px"
+          quality={92}
+          priority
+        />
+        {/* Left-edge diagonal fade into dark */}
+        <div className="absolute inset-0" style={{
+          background: `linear-gradient(100deg, ${D0} 0%, ${D0}d0 18%, transparent 48%)`,
+        }} />
+        {/* Top-to-bottom vignette */}
+        <div className="absolute inset-0" style={{
+          background: `linear-gradient(to bottom, transparent 55%, ${D0}99 100%)`,
+        }} />
+        {/* Accent stripe along the right edge */}
+        <div className="absolute top-0 right-0 bottom-0 w-[4px]"
+          style={{ background: `linear-gradient(to bottom, ${G}, ${BL})` }} />
       </div>
 
-      {/* ── Right: contact detail cards ── */}
-      <div className="flex-1 flex flex-col justify-center pl-12 pr-12 py-12 gap-7">
+      {/* ── Left: content panel (58%) ── */}
+      <div className="relative z-10 flex flex-col justify-between pl-14 pr-8 py-12"
+        style={{ width: "58%" }}>
 
-        <div>
-          <Kicker text="Contact Information" />
-          <h3 className="font-display font-black leading-none" style={{ fontSize: "1.9rem", color: TW }}>
-            Reach Us Directly
-          </h3>
+        {/* Top: logo + company identity */}
+        <div className="flex items-center gap-4">
+          <div className="relative w-10 h-10 flex-shrink-0">
+            <Image src={company.logo} alt="NGT" fill className="object-contain" />
+          </div>
+          <div style={{ borderLeft: `1px solid ${D4}`, paddingLeft: 14 }}>
+            <p className="font-display font-black text-[13px] leading-tight" style={{ color: TW }}>
+              {company.name}
+            </p>
+            <p className="font-body text-[9px] tracking-[0.22em] uppercase mt-0.5" style={{ color: T2 }}>
+              {company.tagline}
+            </p>
+          </div>
         </div>
 
-        {/* 2×2 detail cards */}
-        <div className="grid grid-cols-2 gap-4">
-          {details.map((d, i) => {
-            const accent = i % 2 === 0 ? GD : BLD;
-            return (
+        {/* Centre: headline + contact cards */}
+        <div>
+          <Eyebrow text="Get In Touch" color={G} />
+          <h2 className="font-display font-black leading-[0.85] mb-2"
+            style={{ fontSize: "3.6rem", color: TW }}>
+            Let's Build<br />
+            <span style={{ color: G }}>Something</span><br />
+            Together.
+          </h2>
+          <p className="font-body text-[11px] leading-relaxed mb-8" style={{ color: T2, maxWidth: 400 }}>
+            Reach out to discuss your next infrastructure, technology, or construction project.
+            Our team is ready to respond.
+          </p>
+
+          {/* 2×2 contact cards */}
+          <div className="grid grid-cols-2 gap-3" style={{ maxWidth: 560 }}>
+            {details.map(d => (
               <div key={d.label}
-                className="relative flex flex-col gap-3 p-5 rounded-xl overflow-hidden"
-                style={{ background: SF, border: `1px solid ${BR}` }}>
-                <div className="absolute top-0 left-0 right-0 h-[2px]" style={{ background: accent }} />
-                <div className="w-10 h-10 flex items-center justify-center rounded-lg"
-                  style={{ background: `${accent}14`, color: accent }}>
+                className="flex items-start gap-3 px-4 py-3 rounded-xl"
+                style={{ background: D2, border: `1px solid ${D3}` }}>
+                <div className="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-lg mt-0.5"
+                  style={{ background: `${d.accent}20`, color: d.accent }}>
                   {d.icon}
                 </div>
-                <div>
-                  <p className="font-body text-[8px] font-bold tracking-[0.24em] uppercase mb-1" style={{ color: T3 }}>
+                <div className="min-w-0">
+                  <p className="font-body text-[8px] font-bold tracking-[0.26em] uppercase mb-0.5"
+                    style={{ color: T3 }}>
                     {d.label}
                   </p>
-                  <p className="font-body text-[12px] font-medium leading-snug" style={{ color: T1 }}>
+                  <p className="font-body text-[11px] font-semibold leading-snug break-words"
+                    style={{ color: T1 }}>
                     {d.value}
                   </p>
                 </div>
               </div>
-            );
-          })}
+            ))}
+          </div>
         </div>
 
-        {/* Closing CTA strip */}
-        <div className="flex items-center justify-between px-5 py-4 rounded-xl" style={{ background: INK }}>
-          <div className="flex items-center gap-3">
-            <ArrowRight size={16} strokeWidth={2} style={{ color: G }} />
-            <p className="font-body text-[11px] font-semibold" style={{ color: IW }}>
-              Ready to start your next project?
-            </p>
-          </div>
-          <p className="font-body text-[11px] font-bold tracking-[0.08em]" style={{ color: G }}>
+        {/* Bottom: accent bar + website */}
+        <div className="flex items-center gap-4">
+          <div style={{ width: 36, height: 3, background: G, borderRadius: 2 }} />
+          <div style={{ width: 20, height: 3, background: BL, borderRadius: 2 }} />
+          <span className="font-body text-[10px] tracking-[0.14em]" style={{ color: T3, marginLeft: 4 }}>
             {company.website}
-          </p>
+          </span>
         </div>
       </div>
+
+      {/* Top rule */}
+      <div className="absolute top-0 left-0 right-0 h-[2px]"
+        style={{ background: `linear-gradient(to right, ${G}, ${BL}, transparent 70%)` }} />
+      {/* Left edge */}
+      <div className="absolute left-0 top-0 bottom-0 w-[3px]"
+        style={{ background: `linear-gradient(to bottom, ${G}, ${BL})` }} />
 
       <SlideNum n={28} />
     </div>
@@ -1367,8 +1518,8 @@ export const SLIDES = [
   { id: "project11",    label: "Project 11",    Component: Slide21Project11 },
   { id: "project12",    label: "Project 12",    Component: Slide22Project12 },
   { id: "project13",    label: "Project 13",    Component: Slide23Project13 },
-  { id: "team1",        label: "Team 1",        Component: Slide24Team1 },
-  { id: "team2",        label: "Team 2",        Component: Slide25Team2 },
+  { id: "team1",        label: "Team I",        Component: Slide24Team1 },
+  { id: "team2",        label: "Team II",       Component: Slide25Team2 },
   { id: "clients",      label: "Clients",       Component: Slide26Clients },
   { id: "partners",     label: "Partners",      Component: Slide27Partners },
   { id: "contact",      label: "Contact",       Component: Slide28Contact },

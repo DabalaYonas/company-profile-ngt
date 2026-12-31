@@ -1,8 +1,10 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
+import Image from "next/image";
 import {
   ChevronLeft, ChevronRight, LayoutGrid, Download, Maximize2, Minimize2,
+  Sun, Moon,
 } from "lucide-react";
 import { SLIDES, TOTAL } from "./slides";
 
@@ -32,7 +34,7 @@ function SlideThumb({ slide, index, active }: { slide: SlideDef; index: number; 
         className="relative w-full overflow-hidden"
         style={{
           aspectRatio: "16/9",
-          outline: active ? "2px solid #7aaa1e" : "1px solid #e3e8f0",
+          outline: active ? "2px solid var(--chrome-active)" : "1px solid var(--chrome-thumb-border)",
         }}
       >
         <div
@@ -49,7 +51,7 @@ function SlideThumb({ slide, index, active }: { slide: SlideDef; index: number; 
       </div>
       <p
         className="mt-1 text-[9px] text-center truncate"
-        style={{ color: active ? "#7aaa1e" : "rgba(16,24,40,0.4)" }}
+        style={{ color: active ? "var(--chrome-active)" : "var(--chrome-thumb-label)" }}
       >
         {String(index + 1).padStart(2, "0")} {slide.label}
       </p>
@@ -108,7 +110,7 @@ function ScaledSlide({
           transform: `translate(-50%, -50%) scale(${scale})`,
           transformOrigin: "center center",
           opacity: fading ? 0 : 1,
-          boxShadow: fullscreen ? "none" : "0 6px 32px rgba(16,24,40,0.10)",
+          boxShadow: fullscreen ? "none" : "var(--slide-shadow)",
         }}
       >
         {children}
@@ -122,9 +124,27 @@ export default function DeckPlayer() {
   const [thumbsOpen, setThumbsOpen] = useState(false);
   const [fading, setFading]         = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [chromeLight, setChromeLight] = useState(true);
 
   const shellRef = useRef<HTMLDivElement>(null);
   const touchStartX = useRef<number | null>(null);
+
+  // ── Chrome theme: restore persisted preference ────────────────────
+  useEffect(() => {
+    try {
+      setChromeLight(localStorage.getItem("ngt-chrome-theme") !== "dark");
+    } catch {}
+  }, []);
+
+  const toggleChromeTheme = useCallback(() => {
+    setChromeLight(v => {
+      const next = !v;
+      try {
+        localStorage.setItem("ngt-chrome-theme", next ? "light" : "dark");
+      } catch {}
+      return next;
+    });
+  }, []);
 
   // ── Navigation ───────────────────────────────────────────────────
   const go = useCallback((index: number) => {
@@ -175,10 +195,11 @@ export default function DeckPlayer() {
       if (e.key === "ArrowLeft"  || e.key === "ArrowUp")                    { e.preventDefault(); prev(); }
       if (e.key === "Escape")  setThumbsOpen(false); // browser handles fs exit
       if (e.key === "f" || e.key === "F") toggleFullscreen();
+      if (e.key === "t" || e.key === "T") toggleChromeTheme();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [next, prev, toggleFullscreen]);
+  }, [next, prev, toggleFullscreen, toggleChromeTheme]);
 
   // ── Touch swipe ──────────────────────────────────────────────────
   const onTouchStart = (e: React.TouchEvent) => {
@@ -198,8 +219,8 @@ export default function DeckPlayer() {
       {/* ── SCREEN: full-window deck player ── */}
       <div
         ref={shellRef}
-        className="deck-shell fixed inset-0 flex flex-col bg-[#eef1f7]"
-        style={{ userSelect: "none" }}
+        className={`deck-shell fixed inset-0 flex flex-col${chromeLight ? " chrome-light" : ""}`}
+        style={{ background: "var(--shell-bg)", userSelect: "none" }}
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
       >
@@ -207,20 +228,21 @@ export default function DeckPlayer() {
         {!isFullscreen && (
           <div
             className="deck-controls flex-shrink-0 flex items-center justify-between px-5 h-11 border-b"
-            style={{ background: "#ffffff", borderColor: "#e3e8f0" }}
+            style={{ background: "var(--chrome-bg)", borderColor: "var(--chrome-border)" }}
           >
-            {/* Logo wordmark */}
-            <div className="flex items-center gap-2">
-              <span className="text-base font-black tracking-tight leading-none">
-                <span style={{ color: "#3d55b0" }}>N</span>
-                <span style={{ color: "#7aaa1e" }}>G</span>
-                <span style={{ color: "#3d55b0" }}>T</span>
+            {/* Logo */}
+            <div className="flex items-center gap-2.5">
+              <div style={{ height: 24, flexShrink: 0, display: "flex", alignItems: "center" }}>
+                <Image src="/logo.png" alt="NGT" width={96} height={24}
+                  style={{ height: 24, width: "auto", display: "block" }} priority />
+              </div>
+              <span className="text-xs" style={{ color: "var(--chrome-caption)", lineHeight: 1 }}>
+                Company Profile
               </span>
-              <span className="text-[rgba(16,24,40,0.45)] text-xs hidden sm:block">Company Profile</span>
             </div>
 
             {/* Current slide name */}
-            <span className="text-[rgba(16,24,40,0.5)] text-xs font-medium tracking-wide">
+            <span className="text-xs font-medium tracking-wide" style={{ color: "var(--chrome-label)" }}>
               {SLIDES[current].label}
             </span>
 
@@ -231,10 +253,21 @@ export default function DeckPlayer() {
                 onClick={() => setThumbsOpen((v) => !v)}
                 title="Slide panel"
                 className="flex items-center gap-1.5 px-2.5 py-1.5 rounded text-xs font-medium transition-colors"
-                style={{ color: thumbsOpen ? "#7aaa1e" : "rgba(16,24,40,0.45)" }}
+                style={{ color: thumbsOpen ? "var(--chrome-active)" : "var(--chrome-btn-dim)" }}
               >
                 <LayoutGrid size={14} strokeWidth={1.8} />
                 <span className="hidden sm:inline">Slides</span>
+              </button>
+
+              {/* Chrome theme toggle */}
+              <button
+                onClick={toggleChromeTheme}
+                title="Toggle light / dark player theme (T)"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded text-xs font-medium transition-colors"
+                style={{ color: "var(--chrome-btn-dim)" }}
+              >
+                {chromeLight ? <Sun size={14} strokeWidth={1.8} /> : <Moon size={14} strokeWidth={1.8} />}
+                <span className="hidden sm:inline">{chromeLight ? "Light" : "Dark"}</span>
               </button>
 
               {/* Fullscreen toggle */}
@@ -242,7 +275,7 @@ export default function DeckPlayer() {
                 onClick={toggleFullscreen}
                 title="Fullscreen (F)"
                 className="flex items-center gap-1.5 px-2.5 py-1.5 rounded text-xs font-medium transition-colors"
-                style={{ color: "rgba(16,24,40,0.45)" }}
+                style={{ color: "var(--chrome-btn-dim)" }}
               >
                 <Maximize2 size={14} strokeWidth={1.8} />
                 <span className="hidden sm:inline">Fullscreen</span>
@@ -253,7 +286,7 @@ export default function DeckPlayer() {
                 onClick={() => window.print()}
                 title="Export all slides as PDF"
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-semibold transition-opacity hover:opacity-90"
-                style={{ background: "#7aaa1e", color: "#ffffff" }}
+                style={{ background: "var(--chrome-cta-bg)", color: "var(--chrome-cta-ink)" }}
               >
                 <Download size={13} strokeWidth={2.5} />
                 <span className="hidden sm:inline">Export PDF</span>
@@ -269,7 +302,7 @@ export default function DeckPlayer() {
           {!isFullscreen && thumbsOpen && (
             <div
               className="deck-thumbnails flex-shrink-0 w-40 border-r overflow-y-auto py-3 px-2.5 flex flex-col gap-2.5"
-              style={{ background: "#ffffff", borderColor: "#e3e8f0" }}
+              style={{ background: "var(--chrome-bg)", borderColor: "var(--chrome-border)" }}
             >
               {SLIDES.map((slide, i) => (
                 <button key={slide.id} onClick={() => go(i)} className="w-full text-left">
@@ -294,13 +327,13 @@ export default function DeckPlayer() {
         {!isFullscreen && (
           <div
             className="deck-controls flex-shrink-0 flex items-center justify-between px-5 h-11 border-t"
-            style={{ background: "#ffffff", borderColor: "#e3e8f0" }}
+            style={{ background: "var(--chrome-bg)", borderColor: "var(--chrome-border)" }}
           >
             <button
               onClick={prev}
               disabled={current === 0}
               className="flex items-center gap-1 text-xs font-medium px-3 py-1.5 transition-all disabled:opacity-20"
-              style={{ color: "rgba(16,24,40,0.55)" }}
+              style={{ color: "var(--chrome-btn)" }}
             >
               <ChevronLeft size={15} strokeWidth={2} />
               Prev
@@ -316,7 +349,7 @@ export default function DeckPlayer() {
                   style={{
                     width:      i === current ? 20 : 6,
                     height:     6,
-                    background: i === current ? "#7aaa1e" : "#d5dce8",
+                    background: i === current ? "var(--chrome-active)" : "var(--chrome-dot)",
                     flexShrink: 0,
                   }}
                 />
@@ -327,7 +360,7 @@ export default function DeckPlayer() {
               onClick={next}
               disabled={current === TOTAL - 1}
               className="flex items-center gap-1 text-xs font-medium px-3 py-1.5 transition-all disabled:opacity-20"
-              style={{ color: "rgba(16,24,40,0.55)" }}
+              style={{ color: "var(--chrome-btn)" }}
             >
               Next
               <ChevronRight size={15} strokeWidth={2} />
@@ -407,7 +440,7 @@ function FullscreenHUD({
         onClick={onPrev}
         disabled={!canPrev}
         className="pointer-events-auto absolute left-5 top-1/2 -translate-y-1/2 flex items-center justify-center rounded-full transition-all disabled:opacity-20 hover:scale-110"
-        style={{ width: 48, height: 48, background: "rgba(255,255,255,0.85)", color: "#101828", border: "1px solid #e3e8f0" }}
+        style={{ width: 48, height: 48, background: "var(--hud-bg)", color: "var(--hud-ink)", border: "1px solid var(--hud-border)" }}
       >
         <ChevronLeft size={22} strokeWidth={2} />
       </button>
@@ -417,7 +450,7 @@ function FullscreenHUD({
         onClick={onNext}
         disabled={!canNext}
         className="pointer-events-auto absolute right-5 top-1/2 -translate-y-1/2 flex items-center justify-center rounded-full transition-all disabled:opacity-20 hover:scale-110"
-        style={{ width: 48, height: 48, background: "rgba(255,255,255,0.85)", color: "#101828", border: "1px solid #e3e8f0" }}
+        style={{ width: 48, height: 48, background: "var(--hud-bg)", color: "var(--hud-ink)", border: "1px solid var(--hud-border)" }}
       >
         <ChevronRight size={22} strokeWidth={2} />
       </button>
@@ -425,14 +458,14 @@ function FullscreenHUD({
       {/* Top-right: slide label + exit button */}
       <div className="pointer-events-auto absolute top-4 right-5 flex items-center gap-3">
         <span className="text-[11px] font-medium tracking-wide"
-          style={{ color: "rgba(16,24,40,0.5)" }}>
+          style={{ color: "var(--hud-counter)" }}>
           {String(current + 1).padStart(2, "0")} / {String(TOTAL).padStart(2, "0")}
         </span>
         <button
           onClick={onExit}
           title="Exit fullscreen (Esc)"
           className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium transition-all hover:opacity-90"
-          style={{ background: "rgba(255,255,255,0.85)", color: "#1f2937", border: "1px solid #e3e8f0" }}
+          style={{ background: "var(--hud-bg)", color: "var(--hud-exit-ink)", border: "1px solid var(--hud-border)" }}
         >
           <Minimize2 size={13} strokeWidth={2} />
           Exit
@@ -448,7 +481,7 @@ function FullscreenHUD({
             style={{
               width:      i === current ? 20 : 6,
               height:     6,
-              background: i === current ? "#7aaa1e" : "#c9d3e2",
+              background: i === current ? "var(--chrome-active)" : "var(--chrome-dot-hud)",
               flexShrink: 0,
             }}
           />

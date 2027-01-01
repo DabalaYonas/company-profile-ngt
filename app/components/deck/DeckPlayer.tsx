@@ -6,14 +6,14 @@ import {
   ChevronLeft, ChevronRight, LayoutGrid, Download, Maximize2, Minimize2,
   Sun, Moon,
 } from "lucide-react";
-import { SLIDES, TOTAL } from "./slides";
+import { SLIDES, TOTAL, DeckThemeProvider, type DeckThemeName } from "./slides";
 
 type SlideDef = (typeof SLIDES)[number];
 
 // ── SlideThumb ───────────────────────────────────────────────────
 // Renders a slide inside a 16:9 box scaled to the box's measured width,
 // so every thumbnail fits exactly the way the main stage does.
-function SlideThumb({ slide, index, active }: { slide: SlideDef; index: number; active: boolean }) {
+function SlideThumb({ slide, index, active, theme }: { slide: SlideDef; index: number; active: boolean; theme: DeckThemeName }) {
   const boxRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.1);
 
@@ -46,7 +46,9 @@ function SlideThumb({ slide, index, active }: { slide: SlideDef; index: number; 
             transformOrigin: "top left",
           }}
         >
-          <slide.Component />
+          <DeckThemeProvider theme={theme}>
+            <slide.Component />
+          </DeckThemeProvider>
         </div>
       </div>
       <p
@@ -124,21 +126,24 @@ export default function DeckPlayer() {
   const [thumbsOpen, setThumbsOpen] = useState(false);
   const [fading, setFading]         = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [chromeLight, setChromeLight] = useState(true);
+  // null = not yet hydrated (avoids SSR/client mismatch from localStorage)
+  const [chromeLight, setChromeLight] = useState<boolean | null>(null);
 
   const shellRef = useRef<HTMLDivElement>(null);
   const touchStartX = useRef<number | null>(null);
 
-  // ── Chrome theme: restore persisted preference ────────────────────
+  // ── Chrome theme: restore persisted preference after mount ───────
   useEffect(() => {
     try {
       setChromeLight(localStorage.getItem("ngt-chrome-theme") !== "dark");
-    } catch {}
+    } catch {
+      setChromeLight(true);
+    }
   }, []);
 
   const toggleChromeTheme = useCallback(() => {
     setChromeLight(v => {
-      const next = !v;
+      const next = v === false; // null → true (light), false → true, true → false
       try {
         localStorage.setItem("ngt-chrome-theme", next ? "light" : "dark");
       } catch {}
@@ -213,13 +218,16 @@ export default function DeckPlayer() {
   };
 
   const ActiveSlide = SLIDES[current].Component;
+  // Treat null (pre-hydration) as true so SSR and first client render match
+  const isLight = chromeLight !== false;
+  const deckTheme = isLight ? "light" : "dark";
 
   return (
     <>
       {/* ── SCREEN: full-window deck player ── */}
       <div
         ref={shellRef}
-        className={`deck-shell fixed inset-0 flex flex-col${chromeLight ? " chrome-light" : ""}`}
+        className={`deck-shell fixed inset-0 flex flex-col${isLight ? " chrome-light" : ""}`}
         style={{ background: "var(--shell-bg)", userSelect: "none" }}
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
@@ -262,12 +270,12 @@ export default function DeckPlayer() {
               {/* Chrome theme toggle */}
               <button
                 onClick={toggleChromeTheme}
-                title="Toggle light / dark player theme (T)"
+                title="Toggle light / dark theme for the whole deck (T)"
                 className="flex items-center gap-1.5 px-2.5 py-1.5 rounded text-xs font-medium transition-colors"
                 style={{ color: "var(--chrome-btn-dim)" }}
               >
-                {chromeLight ? <Sun size={14} strokeWidth={1.8} /> : <Moon size={14} strokeWidth={1.8} />}
-                <span className="hidden sm:inline">{chromeLight ? "Light" : "Dark"}</span>
+                {isLight ? <Sun size={14} strokeWidth={1.8} /> : <Moon size={14} strokeWidth={1.8} />}
+                <span className="hidden sm:inline">{isLight ? "Light" : "Dark"}</span>
               </button>
 
               {/* Fullscreen toggle */}
@@ -306,7 +314,7 @@ export default function DeckPlayer() {
             >
               {SLIDES.map((slide, i) => (
                 <button key={slide.id} onClick={() => go(i)} className="w-full text-left">
-                  <SlideThumb slide={slide} index={i} active={i === current} />
+                  <SlideThumb slide={slide} index={i} active={i === current} theme={deckTheme} />
                 </button>
               ))}
             </div>
@@ -318,7 +326,9 @@ export default function DeckPlayer() {
             style={{ padding: isFullscreen ? 0 : "16px 24px" }}
           >
             <ScaledSlide fading={fading} fullscreen={isFullscreen}>
-              <ActiveSlide />
+              <DeckThemeProvider theme={deckTheme}>
+                <ActiveSlide />
+              </DeckThemeProvider>
             </ScaledSlide>
           </div>
         </div>
@@ -386,13 +396,15 @@ export default function DeckPlayer() {
 
       {/* ── PRINT ONLY ── */}
       <div className="print-slides">
-        {SLIDES.map((slide) => (
-          <div key={slide.id} className="slide-frame">
-            <div className="slide-inner">
-              <slide.Component />
+        <DeckThemeProvider theme={deckTheme}>
+          {SLIDES.map((slide) => (
+            <div key={slide.id} className="slide-frame">
+              <div className="slide-inner">
+                <slide.Component />
+              </div>
             </div>
-          </div>
-        ))}
+          ))}
+        </DeckThemeProvider>
       </div>
     </>
   );
